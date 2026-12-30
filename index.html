@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>澳洲袋鼠跳 Outback Roo Hop</title>
+  <style>
+    :root {
+      --bg-dark: #191310;
+      --card-bg: #241b16;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --text: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #36241b, var(--bg-dark));
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .app {
+      width: min(96vw, 1100px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      background: #1a120d;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      pointer-events: auto;
+      background: rgba(20, 14, 10, 0.62);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 243, 205, 0.16);
+      color: #fffbeb;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: clamp(12px, 1.5vw, 15px);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dash-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 14, 10, 0.62);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 243, 205, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 700;
+    }
+
+    .dash-bar {
+      width: clamp(76px, 12vw, 140px);
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .dash-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #34d399, #fbbf24, #fb7185);
+      transition: width 0.08s linear;
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      background: rgba(20, 14, 10, 0.68);
+      border: 1px solid rgba(255, 243, 205, 0.2);
+      color: #fffbeb;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: rgba(45, 30, 20, 0.85);
+    }
+
+    .milestone {
+      align-self: center;
+      background: rgba(245, 158, 11, 0.92);
+      color: #1f1306;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(14px, 2vw, 20px);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.95);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .milestone.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 12, 8, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel {
+      max-width: 460px;
+      width: 100%;
+      background: rgba(34, 24, 18, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .panel h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3.6vw, 34px);
+      color: #fbbf24;
+    }
+
+    .panel p {
+      margin: 6px 0 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #fde68a;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .score-box {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .score-box span {
+      display: block;
+      font-size: 12px;
+      opacity: 0.75;
+    }
+
+    .score-box strong {
+      font-size: 24px;
+      color: #fffbeb;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #1e1207;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .touch-group {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .touch-btn {
+      flex: 1;
+      border: 1px solid rgba(255, 243, 205, 0.16);
+      background: var(--card-bg);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .touch-btn:active, .touch-btn.active {
+      background: #b45309;
+      color: #fff;
+      transform: translateY(1px);
+    }
+
+    .hint {
+      font-size: 12px;
+      opacity: 0.75;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage-wrap">
+      <canvas id="game" width="1280" height="720"></canvas>
+
+      <div class="hud">
+        <div class="hud-top">
+          <div class="stats">
+            <div class="pill">分數 <span id="scoreText">0</span></div>
+            <div class="pill">最高 <span id="bestText">0</span></div>
+            <div class="dash-wrap">
+              <span>澳幣衝刺</span>
+              <div class="dash-bar"><div class="dash-fill" id="dashFill"></div></div>
+              <span id="dashStatus">0%</span>
+            </div>
+          </div>
+          <button class="icon-btn" id="muteBtn" type="button">🔊 音效開</button>
+        </div>
+        <div class="milestone" id="milestone">里程碑！</div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <h1 id="panelTitle">澳洲袋鼠跳</h1>
+          <p id="panelDesc">
+            空白鍵 / 上鍵 / 點擊跳躍（支援二段跳翻滾）；下鍵 / S 蹲下閃避回力鏢。<br />
+            吃尤加利葉與金幣累積「澳幣衝刺」，能量滿自動無敵狂飆！
+          </p>
+          <div class="score-grid" id="endStats" style="display:none;">
+            <div class="score-box">
+              <span>本局分數</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="score-box">
+              <span>歷史最高</span>
+              <strong id="finalBest">0</strong>
+            </div>
+          </div>
+          <button class="primary-btn" id="startBtn" type="button">開始跳躍</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="touch-group">
+        <button class="touch-btn" id="duckBtn" type="button">⬇ 蹲下 (S / ↓)</button>
+        <button class="touch-btn" id="jumpBtn" type="button">⬆ 跳躍 / 二段跳 (Space / ↑)</button>
+      </div>
+    </div>
+    <div class="hint">快捷鍵：Space / ↑ 跳躍（空中再按翻滾二段跳）｜ ↓ / S 蹲下 ｜ 衝刺滿自動發動 ｜ R 重新開始</div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+
+      const W = 1280;
+      const H = 720;
+      const GROUND_Y = 585;
+      const STORAGE_KEY = 'outback_roo_hop_best_v1';
+
+      // DOM 元素
+      const scoreText = document.getElementById('scoreText');
+      const bestText = document.getElementById('bestText');
+      const dashFill = document.getElementById('dashFill');
+      const dashStatus = document.getElementById('dashStatus');
+      const milestoneEl = document.getElementById('milestone');
+      const overlay = document.getElementById('overlay');
+      const panelTitle = document.getElementById('panelTitle');
+      const panelDesc = document.getElementById('panelDesc');
+      const endStats = document.getElementById('endStats');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalBestEl = document.getElementById('finalBest');
+      const startBtn = document.getElementById('startBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const jumpBtn = document.getElementById('jumpBtn');
+      const duckBtn = document.getElementById('duckBtn');
+
+      // Web Audio 合成音效
+      const audio = (() => {
+        let ctxAudio = null;
+        let muted = false;
+
+        function ensure() {
+          if (!ctxAudio) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctxAudio = new AC();
+          }
+          if (ctxAudio && ctxAudio.state === 'suspended') {
+            ctxAudio.resume().catch(() => {});
+          }
+        }
+
+        function tone(freq, endFreq, duration, type = 'sine', gainVal = 0.12) {
+          if (muted) return;
+          ensure();
+          if (!ctxAudio) return;
+          const now = ctxAudio.currentTime;
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        }
+
+        return {
+          jump() { tone(240, 560, 0.14, 'triangle', 0.14); },
+          doubleJump() { tone(420, 860, 0.16, 'sine', 0.15); },
+          collect(isCoin) {
+            if (isCoin) {
+              tone(880, 1320, 0.11, 'sine', 0.12);
+            } else {
+              tone(520, 780, 0.13, 'triangle', 0.11);
+            }
+          },
+          dash() { tone(180, 920, 0.35, 'sawtooth', 0.1); },
+          hit() { tone(170, 55, 0.28, 'sawtooth', 0.18); },
+          toggleMute() {
+            muted = !muted;
+            return muted;
+          }
+        };
+      })();
+
+      // 遊戲狀態
+      let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+      bestText.textContent = bestScore;
+
+      const state = {
+        mode: 'menu', // 'menu' | 'playing' | 'gameover'
+        score: 0,
+        distance: 0,
+        speed: 540,
+        nextMilestone: 500,
+        milestoneTimer: 0,
+        shakeTimer: 0,
+        shakeMag: 0,
+        dashEnergy: 0, // 0 ~ 100
+        dashTimer: 0,  // > 0 表示衝刺無敵中
+        timeOfDay: 0,  // 0 ~ 1 循環（白天 -> 夕陽 -> 暮色）
+        spawnObstacleIn: 1.2,
+        spawnPickupIn: 0.7,
+        bgScroll: 0
+      };
+
+      const roo = {
+        x: 210,
+        y: GROUND_Y,
+        vy: 0,
+        baseW: 72,
+        baseH: 94,
+        grounded: true,
+        jumpsUsed: 0,
+        maxJumps: 2,
+        coyoteTimer: 0,
+        jumpBufferTimer: 0,
+        ducking: false,
+        flipAngle: 0,
+        flipping: false,
+        scaleX: 1,
+        scaleY: 1,
+        runCycle: 0
+      };
+
+      const obstacles = [];
+      const pickups = [];
+      const particles = [];
+      const clouds = Array.from({ length: 6 }, (_, i) => ({
+        x: i * 260 + Math.random() * 120,
+        y: 80 + Math.random() * 150,
+        scale: 0.65 + Math.random() * 0.7,
+        speed: 22 + Math.random() * 24
+      }));
+
+      function showMilestone(text) {
+        milestoneEl.textContent = text;
+        milestoneEl.classList.add('show');
+        state.milestoneTimer = 1.6;
+      }
+
+      function spawnParticles(x, y, color, count, speed = 260) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const mag = (0.25 + Math.random() * 0.75) * speed;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * mag,
+            vy: Math.sin(angle) * mag - 80,
+            size: 4 + Math.random() * 7,
+            color,
+            life: 0.35 + Math.random() * 0.45,
+            maxLife: 0.8
+          });
+        }
+      }
+
+      function resetGame() {
+        state.mode = 'playing';
+        state.score = 0;
+        state.distance = 0;
+        state.speed = 540;
+        state.nextMilestone = 500;
+        state.milestoneTimer = 0;
+        state.shakeTimer = 0;
+        state.dashEnergy = 0;
+        state.dashTimer = 0;
+        state.timeOfDay = 0;
+        state.spawnObstacleIn = 1.1;
+        state.spawnPickupIn = 0.5;
+        state.bgScroll = 0;
+
+        roo.y = GROUND_Y;
+        roo.vy = 0;
+        roo.grounded = true;
+        roo.jumpsUsed = 0;
+        roo.coyoteTimer = 0;
+        roo.jumpBufferTimer = 0;
+        roo.ducking = false;
+        roo.flipAngle = 0;
+        roo.flipping = false;
+        roo.scaleX = 1;
+        roo.scaleY = 1;
+
+        obstacles.length = 0;
+        pickups.length = 0;
+        particles.length = 0;
+
+        endStats.style.display = 'none';
+        overlay.classList.add('hidden');
+        updateHud();
+      }
+
+      function triggerJump() {
+        if (state.mode === 'menu') {
+          resetGame();
+          return;
+        }
+        if (state.mode === 'gameover') return;
+        roo.jumpBufferTimer = 0.14;
+      }
+
+      function executeJump() {
+        const canGroundJump = roo.grounded || roo.coyoteTimer > 0;
+        if (canGroundJump) {
+          roo.vy = -820;
+          roo.grounded = false;
+          roo.coyoteTimer = 0;
+          roo.jumpBufferTimer = 0;
+          roo.jumpsUsed = 1;
+          roo.flipping = false;
+          roo.flipAngle = 0;
+          roo.scaleX = 0.8;
+          roo.scaleY = 1.26;
+          spawnParticles(roo.x, GROUND_Y, '#d97706', 8, 180);
+          audio.jump();
+        } else if (roo.jumpsUsed < roo.maxJumps) {
+          roo.vy = -740;
+          roo.jumpBufferTimer = 0;
+          roo.jumpsUsed = 2;
+          roo.flipping = true;
+          roo.flipAngle = 0;
+          roo.scaleX = 0.86;
+          roo.scaleY = 1.18;
+          spawnParticles(roo.x, roo.y - 45, '#fde68a', 12, 220);
+          audio.doubleJump();
+        }
+      }
+
+      function setDucking(active) {
+        if (state.mode !== 'playing') return;
+        roo.ducking = active;
+      }
+
+      function spawnObstacle() {
+        const roll = Math.random();
+        const speedFactor = state.speed / 540;
+
+        if (roll < 0.30) {
+          // 白蟻丘
+          const h = 76 + Math.random() * 34;
+          obstacles.push({
+            type: 'termite',
+            x: W + 60,
+            y: GROUND_Y,
+            w: 58,
+            h,
+            passed: false
+          });
+        } else if (roll < 0.56) {
+          // 滾動巨石
+          const r = 28 + Math.random() * 12;
+          obstacles.push({
+            type: 'boulder',
+            x: W + 60,
+            y: GROUND_Y - r,
+            r,
+            w: r * 2,
+            h: r * 2,
+            rot: 0,
+            passed: false
+          });
+        } else if (roll < 0.80) {
+          // 刺灌木/仙人掌
+          obstacles.push({
+            type: 'shrub',
+            x: W + 60,
+            y: GROUND_Y,
+            w: 68,
+            h: 62,
+            passed: false
+          });
+        } else {
+          // 低空回力鏢（可蹲下或跳過）
+          const low = Math.random() < 0.65;
+          obstacles.push({
+            type: 'boomerang',
+            x: W + 70,
+            y: low ? GROUND_Y - 56 : GROUND_Y - 125,
+            w: 66,
+            h: 30,
+            rot: 0,
+            passed: false
+          });
+        }
+
+        const baseInterval = Math.max(0.72, 1.55 - (speedFactor - 1) * 0.48);
+        state.spawnObstacleIn = baseInterval * (0.82 + Math.random() * 0.55);
+      }
+
+      function spawnPickup() {
+        const isCoin = Math.random() < 0.42;
+        const heightOffset = [45, 115, 195][Math.floor(Math.random() * 3)];
+        pickups.push({
+          type: isCoin ? 'coin' : 'leaf',
+          x: W + 50,
+          y: GROUND_Y - heightOffset,
+          r: isCoin ? 20 : 22,
+          phase: Math.random() * Math.PI * 2
+        });
+        state.spawnPickupIn = 0.45 + Math.random() * 0.75;
+      }
+
+      function rectOverlap(a, b) {
+        return (
+          a.x < b.x + b.w &&
+          a.x + a.w > b.x &&
+          a.y < b.y + b.h &&
+          a.y + a.h > b.y
+        );
+      }
+
+      function gameOver() {
+        state.mode = 'gameover';
+        state.shakeTimer = 0.35;
+        state.shakeMag = 16;
+        spawnParticles(roo.x, roo.y - 45, '#ef4444', 24, 380);
+        audio.hit();
+
+        const finalScore = Math.floor(state.score);
+        if (finalScore > bestScore) {
+          bestScore = finalScore;
+          localStorage.setItem(STORAGE_KEY, String(bestScore));
+        }
+
+        finalScoreEl.textContent = finalScore;
+        finalBestEl.textContent = bestScore;
+        bestText.textContent = bestScore;
+        panelTitle.textContent = '跳累了！再來一局';
+        panelDesc.textContent = '抓準二段跳與蹲下時機，累積澳幣衝刺突破紀錄！';
+        endStats.style.display = 'grid';
+        startBtn.textContent = '再跳一次 (R)';
+        overlay.classList.remove('hidden');
+      }
+
+      function updateHud() {
+        scoreText.textContent = Math.floor(state.score);
+        const pct = state.dashTimer > 0
+          ? Math.ceil((state.dashTimer / 4.2) * 100)
+          : Math.floor(state.dashEnergy);
+        dashFill.style.width = `${pct}%`;
+        dashStatus.textContent = state.dashTimer > 0 ? '衝刺中!' : `${pct}%`;
+      }
+
+      function update(dt) {
+        // 雲朵永遠緩慢移動
+        for (const c of clouds) {
+          c.x -= c.speed * dt;
+          if (c.x < -180) c.x = W + 140;
+        }
+
+        // 粒子更新
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          p.vy += 680 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        if (state.milestoneTimer > 0) {
+          state.milestoneTimer -= dt;
+          if (state.milestoneTimer <= 0) milestoneEl.classList.remove('show');
+        }
+
+        if (state.shakeTimer > 0) {
+          state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        }
+
+        if (state.mode !== 'playing') return;
+
+        // 衝刺狀態
+        const isDashing = state.dashTimer > 0;
+        if (isDashing) {
+          state.dashTimer = Math.max(0, state.dashTimer - dt);
+          if (Math.random() < 0.7) {
+            spawnParticles(roo.x - 26, roo.y - 48, '#fbbf24', 1, 140);
+          }
+        }
+
+        // 速度與晝夜推進
+        const targetSpeed = 540 + Math.min(620, state.score * 0.24);
+        const effectiveSpeed = (isDashing ? targetSpeed * 1.55 : targetSpeed);
+        state.speed += (effectiveSpeed - state.speed) * Math.min(1, dt * 4);
+
+        const gained = state.speed * dt * 0.055 * (isDashing ? 1.5 : 1);
+        state.score += gained;
+        state.bgScroll += state.speed * dt;
+        state.timeOfDay = (state.timeOfDay + dt * 0.014) % 1;
+
+        if (state.score >= state.nextMilestone) {
+          showMilestone(`里程碑 ${state.nextMilestone} 分！`);
+          state.nextMilestone += 500;
+        }
+
+        // 袋鼠物理
+        if (roo.grounded) {
+          roo.coyoteTimer = 0.09;
+        } else {
+          roo.coyoteTimer = Math.max(0, roo.coyoteTimer - dt);
+        }
+
+        if (roo.jumpBufferTimer > 0) {
+          roo.jumpBufferTimer = Math.max(0, roo.jumpBufferTimer - dt);
+          executeJump();
+        }
+
+        const gravity = roo.ducking && !roo.grounded ? 3100 : 2250;
+        roo.vy += gravity * dt;
+        roo.y += roo.vy * dt;
+
+        if (roo.y >= GROUND_Y) {
+          if (!roo.grounded && roo.vy > 260) {
+            roo.scaleX = 1.24;
+            roo.scaleY = 0.76;
+            spawnParticles(roo.x, GROUND_Y, '#c26d3a', 6, 150);
+          }
+          roo.y = GROUND_Y;
+          roo.vy = 0;
+          roo.grounded = true;
+          roo.jumpsUsed = 0;
+          roo.flipping = false;
+          roo.flipAngle = 0;
+        }
+
+        if (roo.flipping) {
+          roo.flipAngle += dt * 13.5;
+          if (roo.flipAngle >= Math.PI * 2) {
+            roo.flipAngle = 0;
+            roo.flipping = false;
+          }
+        }
+
+        //  squash & stretch 回彈
+        roo.scaleX += (1 - roo.scaleX) * Math.min(1, dt * 14);
+        roo.scaleY += (1 - roo.scaleY) * Math.min(1, dt * 14);
+        roo.runCycle += dt * (state.speed * 0.025);
+
+        // 生成障礙物與獎勵
+        state.spawnObstacleIn -= dt;
+        if (state.spawnObstacleIn <= 0) spawnObstacle();
+
+        state.spawnPickupIn -= dt;
+        if (state.spawnPickupIn <= 0) spawnPickup();
+
+        // 袋鼠碰撞箱（略微寬容）
+        const duckFactor = roo.ducking && roo.grounded ? 0.56 : 1;
+        const rooBox = {
+          x: roo.x - 24,
+          y: roo.y - roo.baseH * duckFactor + 8,
+          w: 48,
+          h: roo.baseH * duckFactor - 12
+        };
+
+        // 障礙物更新與碰撞
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const ob = obstacles[i];
+          const moveMult = ob.type === 'boomerang' ? 1.22 : 1;
+          ob.x -= state.speed * moveMult * dt;
+          if (ob.type === 'boulder') ob.rot += (state.speed * dt) / ob.r;
+          if (ob.type === 'boomerang') ob.rot += dt * 18;
+
+          let hitBox;
+          if (ob.type === 'termite') {
+            hitBox = { x: ob.x - ob.w * 0.35, y: ob.y - ob.h * 0.85, w: ob.w * 0.7, h: ob.h * 0.85 };
+          } else if (ob.type === 'boulder') {
+            hitBox = { x: ob.x - ob.r * 0.75, y: ob.y - ob.r * 0.75, w: ob.r * 1.5, h: ob.r * 1.5 };
+          } else if (ob.type === 'shrub') {
+            hitBox = { x: ob.x - ob.w * 0.36, y: ob.y - ob.h * 0.78, w: ob.w * 0.72, h: ob.h * 0.78 };
+          } else {
+            hitBox = { x: ob.x - ob.w * 0.4, y: ob.y - ob.h * 0.4, w: ob.w * 0.8, h: ob.h * 0.8 };
+          }
+
+          if (rectOverlap(rooBox, hitBox)) {
+            if (isDashing) {
+              // 衝刺撞碎障礙物加分
+              spawnParticles(ob.x, ob.y - 25, '#fbbf24', 14, 300);
+              state.score += 35;
+              obstacles.splice(i, 1);
+              continue;
+            } else {
+              gameOver();
+              return;
+            }
+          }
+
+          if (ob.x < -140) obstacles.splice(i, 1);
+        }
+
+        // 獎勵更新與收集
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          const pk = pickups[i];
+          pk.x -= state.speed * dt;
+          pk.phase += dt * 5;
+          const py = pk.y + Math.sin(pk.phase) * 8;
+
+          const dx = roo.x - pk.x;
+          const dy = (roo.y - 45) - py;
+          if (dx * dx + dy * dy < (pk.r + 42) ** 2) {
+            const isCoin = pk.type === 'coin';
+            state.score += isCoin ? 50 : 25;
+            if (!isDashing) {
+              state.dashEnergy = Math.min(100, state.dashEnergy + (isCoin ? 26 : 16));
+              if (state.dashEnergy >= 100) {
+                state.dashEnergy = 0;
+                state.dashTimer = 4.2;
+                showMilestone('澳幣衝刺發動！無敵狂飆！');
+                audio.dash();
+              }
+            }
+            spawnParticles(pk.x, py, isCoin ? '#facc15' : '#34d399', 10, 210);
+            audio.collect(isCoin);
+            pickups.splice(i, 1);
+            continue;
+          }
+
+          if (pk.x < -100) pickups.splice(i, 1);
+        }
+
+        updateHud();
+      }
+
+      function lerpColor(a, b, t) {
+        return a.map((v, i) => Math.round(v + (b[i] - v) * t));
+      }
+
+      function drawBackground() {
+        // 動態晝夜漸層
+        const wave = (Math.sin(state.timeOfDay * Math.PI * 2) + 1) * 0.5;
+        const topCol = lerpColor([43, 108, 176], [194, 65, 12], wave);
+        const midCol = lerpColor([125, 211, 252], [251, 146, 60], wave);
+        const botCol = lerpColor([254, 243, 199], [253, 224, 71], wave);
+
+        const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        sky.addColorStop(0, `rgb(${topCol.join(',')})`);
+        sky.addColorStop(0.62, `rgb(${midCol.join(',')})`);
+        sky.addColorStop(1, `rgb(${botCol.join(',')})`);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, GROUND_Y);
+
+        // 太陽
+        const sunY = 140 + wave * 240;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 251, 235, 0.85)';
+        ctx.beginPath();
+        ctx.arc(980, sunY, 56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 雲朵
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        for (const c of clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, 32, 0, Math.PI * 2);
+          ctx.arc(30, -8, 38, 0, Math.PI * 2);
+          ctx.arc(64, 2, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 遠山剪影
+        ctx.fillStyle = 'rgba(124, 45, 18, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(0, GROUND_Y);
+        const mShift = (state.bgScroll * 0.12) % 320;
+        for (let x = -320; x <= W + 320; x += 160) {
+          ctx.lineTo(x - mShift, GROUND_Y - 110 - ((Math.abs(x) % 320) === 0 ? 45 : 0));
+          ctx.lineTo(x + 80 - mShift, GROUND_Y - 65);
+        }
+        ctx.lineTo(W, GROUND_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        // 尤加利樹剪影層
+        const tShift = (state.bgScroll * 0.34) % 240;
+        for (let x = -240; x <= W + 240; x += 240) {
+          const tx = x - tShift;
+          ctx.fillStyle = 'rgba(92, 42, 22, 0.5)';
+          ctx.fillRect(tx - 6, GROUND_Y - 125, 12, 125);
+          ctx.fillStyle = 'rgba(39, 88, 69, 0.62)';
+          ctx.beginPath();
+          ctx.ellipse(tx, GROUND_Y - 135, 38, 18, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(tx + 22, GROUND_Y - 115, 28, 13, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 紅土荒漠地面
+        const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+        groundGrad.addColorStop(0, '#c25934');
+        groundGrad.addColorStop(0.28, '#9a3412');
+        groundGrad.addColorStop(1, '#431407');
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+        // 地面移動石礫線條
+        ctx.fillStyle = 'rgba(254, 215, 170, 0.25)';
+        const gShift = state.bgScroll % 120;
+        for (let x = -120; x < W + 120; x += 120) {
+          ctx.fillRect(x - gShift, GROUND_Y + 18, 44, 5);
+          ctx.fillRect(x + 56 - gShift, GROUND_Y + 52, 24, 4);
+        }
+      }
+
+      function drawRoo() {
+        const ducking = roo.ducking && roo.grounded;
+        ctx.save();
+        ctx.translate(roo.x, roo.y);
+
+        // 衝刺光環
+        if (state.dashTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(0, -45, 58, 48, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (roo.flipping) {
+          ctx.translate(0, -46);
+          ctx.rotate(roo.flipAngle);
+          ctx.translate(0, 46);
+        }
+
+        ctx.scale(roo.scaleX, roo.scaleY * (ducking ? 0.62 : 1));
+
+        const legSwing = roo.grounded ? Math.sin(roo.runCycle) * 14 : 18;
+        const earSwing = Math.sin(roo.runCycle * 0.8 + 1) * 0.18;
+
+        // 尾巴
+        ctx.strokeStyle = '#9a4e26';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-22, -32);
+        ctx.quadraticCurveTo(-68, -24, -84, -56);
+        ctx.stroke();
+
+        // 後腿
+        ctx.fillStyle = '#8b4520';
+        ctx.beginPath();
+        ctx.ellipse(-6 + legSwing * 0.5, -14, 22, 12, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 身體
+        ctx.fillStyle = '#b45d2d';
+        ctx.beginPath();
+        ctx.ellipse(0, -48, 28, 40, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 淺色肚皮
+        ctx.fillStyle = '#f3cfa4';
+        ctx.beginPath();
+        ctx.ellipse(11, -44, 15, 25, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 前腿
+        ctx.fillStyle = '#c26b38';
+        ctx.beginPath();
+        ctx.ellipse(10 - legSwing * 0.5, -14, 20, 11, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 頭部
+        ctx.save();
+        ctx.translate(20, -84);
+        ctx.fillStyle = '#b45d2d';
+        ctx.beginPath();
+        ctx.ellipse(6, 0, 22, 17, 0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 耳朵
+        ctx.save();
+        ctx.translate(-4, -14);
+        ctx.rotate(-0.25 + earSwing);
+        ctx.fillStyle = '#9a4e26';
+        ctx.beginPath();
+        ctx.ellipse(0, -16, 7, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 眼睛
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.arc(14, -3, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(15.3, -4.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawObstacles() {
+        for (const ob of obstacles) {
+          ctx.save();
+          if (ob.type === 'termite') {
+            ctx.translate(ob.x, ob.y);
+            ctx.fillStyle = '#7c2d12';
+            ctx.beginPath();
+            ctx.moveTo(-ob.w * 0.55, 0);
+            ctx.quadraticCurveTo(-ob.w * 0.25, -ob.h, 0, -ob.h);
+            ctx.quadraticCurveTo(ob.w * 0.25, -ob.h, ob.w * 0.55, 0);
+            ctx.closePath();
+            ctx.fill();
+          } else if (ob.type === 'boulder') {
+            ctx.translate(ob.x, ob.y);
+            ctx.rotate(ob.rot);
+            ctx.fillStyle = '#57534e';
+            ctx.beginPath();
+            for (let i = 0; i < 7; i++) {
+              const a = (i / 7) * Math.PI * 2;
+              const rad = ob.r * (0.85 + (i % 2) * 0.2);
+              if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+              else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else if (ob.type === 'shrub') {
+            ctx.translate(ob.x, ob.y);
+            ctx.fillStyle = '#166534';
+            ctx.beginPath();
+            ctx.arc(-16, -22, 20, 0, Math.PI * 2);
+            ctx.arc(16, -20, 18, 0, Math.PI * 2);
+            ctx.arc(0, -34, 24, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // 回力鏢
+            ctx.translate(ob.x, ob.y);
+            ctx.rotate(ob.rot);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 10;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-26, -8);
+            ctx.quadraticCurveTo(0, 16, 26, -8);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawPickups() {
+        for (const pk of pickups) {
+          const py = pk.y + Math.sin(pk.phase) * 8;
+          ctx.save();
+          ctx.translate(pk.x, py);
+          if (pk.type === 'coin') {
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(0, 0, pk.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#92400e';
+            ctx.font = '900 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('$', 0, 1);
+          } else {
+            // 尤加利葉
+            ctx.rotate(-0.35);
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#a7f3d0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-16, 0);
+            ctx.lineTo(16, 0);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawParticles() {
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (state.shakeTimer > 0) {
+          const dx = (Math.random() - 0.5) * state.shakeMag;
+          const dy = (Math.random() - 0.5) * state.shakeMag;
+          ctx.translate(dx, dy);
+        }
+        drawBackground();
+        drawPickups();
+        drawObstacles();
+        drawRoo();
+        drawParticles();
+        ctx.restore();
+      }
+
+      // 主迴圈（delta-time 上限防快轉）
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // 輸入控制
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          if (!e.repeat) triggerJump();
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          e.preventDefault();
+          setDucking(true);
+        } else if (e.code === 'KeyR') {
+          resetGame();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          setDucking(false);
+        }
+      });
+
+      canvas.addEventListener('pointerdown', () => {
+        if (state.mode === 'playing') triggerJump();
+      });
+
+      startBtn.addEventListener('click', resetGame);
+
+      muteBtn.addEventListener('click', () => {
+        const muted = audio.toggleMute();
+        muteBtn.textContent = muted ? '🔇 已靜音' : '🔊 音效開';
+      });
+
+      jumpBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        jumpBtn.classList.add('active');
+        triggerJump();
+      });
+      const releaseJump = () => jumpBtn.classList.remove('active');
+      jumpBtn.addEventListener('pointerup', releaseJump);
+      jumpBtn.addEventListener('pointerleave', releaseJump);
+      jumpBtn.addEventListener('pointercancel', releaseJump);
+
+      duckBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        duckBtn.classList.add('active');
+        setDucking(true);
+      });
+      const releaseDuck = () => {
+        duckBtn.classList.remove('active');
+        setDucking(false);
+      };
+      duckBtn.addEventListener('pointerup', releaseDuck);
+      duckBtn.addEventListener('pointerleave', releaseDuck);
+      duckBtn.addEventListener('pointercancel', releaseDuck);
+    })();
+  </script>
+</body>
+</html>
