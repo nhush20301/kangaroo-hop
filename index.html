@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>澳洲袋鼠跳 手機版 Outback Roo Hop</title>
+  <title>澳洲袋鼠跳｜城市地圖版 Outback Roo Hop</title>
   <style>
     :root {
-      --bg-1: #2f1e15;
-      --bg-2: #120d0a;
-      --card: rgba(34, 24, 18, 0.92);
+      --bg-1: #2b1d15;
+      --bg-2: #110c09;
+      --card: rgba(33, 23, 17, 0.94);
       --accent: #f59e0b;
       --accent-2: #f97316;
       --text: #fef3c7;
@@ -51,34 +51,29 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-height: 44px;
     }
 
-    .mode-tabs {
+    .brand {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
       display: flex;
       gap: 6px;
-      flex: 1;
+      flex-shrink: 0;
     }
 
-    .tab-btn {
-      flex: 1;
-      min-height: 42px;
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      background: var(--card);
-      color: #fde68a;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #1d1106;
-      border-color: transparent;
-    }
-
-    .icon-btn {
-      min-height: 42px;
+    .btn {
+      min-height: 40px;
       padding: 0 12px;
       border-radius: 12px;
       border: 1px solid rgba(255, 243, 205, 0.22);
@@ -90,6 +85,12 @@
       white-space: nowrap;
     }
 
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1c1005;
+      border-color: transparent;
+    }
+
     .stage-wrap {
       position: relative;
       width: 100%;
@@ -97,8 +98,8 @@
       min-height: 0;
       border-radius: 18px;
       overflow: hidden;
-      background: #0b1929;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      background: #091624;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.1);
     }
 
     canvas {
@@ -125,7 +126,7 @@
     }
 
     .pill {
-      background: rgba(10, 18, 30, 0.74);
+      background: rgba(10, 18, 30, 0.76);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 243, 205, 0.18);
       color: #fffbeb;
@@ -146,8 +147,8 @@
       opacity: 0;
       transform: translateY(-6px);
       transition: opacity 0.2s ease, transform 0.2s ease;
-      text-align: center;
       max-width: 92%;
+      text-align: center;
     }
 
     .banner.show {
@@ -155,10 +156,64 @@
       transform: translateY(0);
     }
 
+    /* 城市資訊卡（點地圖城市後跳出） */
+    .city-sheet {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 10;
+      background: rgba(26, 18, 14, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .city-sheet.open {
+      display: flex;
+    }
+
+    .city-sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .city-sheet h2 {
+      margin: 0;
+      font-size: 19px;
+      color: #fbbf24;
+    }
+
+    .city-meta {
+      font-size: 12.5px;
+      color: #fde68a;
+      line-height: 1.45;
+    }
+
+    .city-sheet-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .city-sheet-actions .btn {
+      flex: 1;
+      min-height: 46px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    /* 關卡結算遮罩 */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 15, 24, 0.76);
+      z-index: 15;
+      background: rgba(9, 15, 24, 0.78);
       backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
@@ -173,8 +228,8 @@
 
     .panel {
       width: 100%;
-      max-width: 420px;
-      background: rgba(31, 22, 17, 0.96);
+      max-width: 400px;
+      background: rgba(31, 22, 17, 0.97);
       border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 20px;
       padding: 20px;
@@ -184,7 +239,7 @@
     .panel h1 {
       margin: 0 0 6px;
       color: #fbbf24;
-      font-size: 24px;
+      font-size: 23px;
     }
 
     .panel p {
@@ -194,49 +249,44 @@
       color: #fde68a;
     }
 
-    .primary-btn {
-      width: 100%;
-      min-height: 48px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #1c1005;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
+    .panel-actions {
+      display: flex;
+      gap: 8px;
     }
 
+    .panel-actions .btn {
+      flex: 1;
+      min-height: 46px;
+      font-size: 15px;
+    }
+
+    /* 底部操作列 */
     .controls {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
     }
 
-    .controls.runner-mode {
-      grid-template-columns: 1fr 1.4fr;
+    .controls.stage-mode {
+      grid-template-columns: 1fr 1.5fr;
       gap: 8px;
     }
 
     .ctrl-btn {
-      min-height: 56px;
+      min-height: 54px;
       border-radius: 14px;
       border: 1px solid rgba(255, 243, 205, 0.18);
       background: var(--card);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       cursor: pointer;
       touch-action: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 4px;
     }
 
-    .ctrl-btn.runner-jump {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(249, 115, 22, 0.28));
-      border-color: rgba(251, 191, 36, 0.5);
+    .ctrl-btn.jump {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(249, 115, 22, 0.3));
+      border-color: rgba(251, 191, 36, 0.55);
       font-size: 15px;
     }
 
@@ -246,46 +296,52 @@
       color: #fff;
       transform: scale(0.97);
     }
-
-    @media (max-width: 520px) {
-      .ctrl-btn {
-        font-size: 11.5px;
-        min-height: 54px;
-      }
-      .tab-btn {
-        font-size: 12.5px;
-      }
-    }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="mode-tabs">
-        <button class="tab-btn active" id="tabMap" type="button">🗺️ 5 城地圖跳</button>
-        <button class="tab-btn" id="tabRunner" type="button">🦘 橫向跑酷</button>
+      <div class="brand" id="brandTitle">🗺️ 澳洲袋鼠跳｜選擇城市</div>
+      <div class="top-actions">
+        <button class="btn" id="backMapBtn" type="button" style="display:none;">← 地圖</button>
+        <button class="btn" id="muteBtn" type="button">🔊 音效</button>
       </div>
-      <button class="icon-btn" id="muteBtn" type="button">🔊 音效</button>
     </div>
 
     <div class="stage-wrap" id="stageWrap">
       <canvas id="game"></canvas>
+
       <div class="hud">
-        <div class="stats">
+        <div class="stats" id="stageHud" style="display:none;">
           <div class="pill">分數 <span id="scoreText">0</span></div>
-          <div class="pill">最高 <span id="bestText">0</span></div>
-          <div class="pill" id="extraStat">❤️❤️❤️</div>
+          <div class="pill">城市最高 <span id="bestText">0</span></div>
+          <div class="pill">衝刺 <span id="dashText">0%</span></div>
         </div>
         <div class="banner" id="banner">提示</div>
       </div>
 
-      <div class="overlay" id="overlay">
+      <!-- 點地圖城市後跳出的「進入城市」卡片 -->
+      <div class="city-sheet" id="citySheet">
+        <div class="city-sheet-head">
+          <h2 id="sheetTitle">雪梨 Sydney</h2>
+          <span class="pill" id="sheetBest">最高 0</span>
+        </div>
+        <div class="city-meta" id="sheetDesc">海港城市節奏，注意海鷗回力鏢與海岸岩石。</div>
+        <div class="city-sheet-actions">
+          <button class="btn" id="closeSheetBtn" type="button">再看看</button>
+          <button class="btn primary" id="enterCityBtn" type="button">進入城市 →</button>
+        </div>
+      </div>
+
+      <!-- 關卡結算 -->
+      <div class="overlay hidden" id="overlay">
         <div class="panel">
-          <h1 id="panelTitle">澳洲 5 城地圖跳</h1>
-          <p id="panelDesc">
-            直接點地圖上的 5 個城市圓點（或按底部按鈕），帶袋鼠收集金幣與尤加利葉，避開紅色沙塵暴！
-          </p>
-          <button class="primary-btn" id="startBtn" type="button">開始遊戲</button>
+          <h1 id="overTitle">挑戰結束！</h1>
+          <p id="overDesc">本局分數：0｜城市最高：0</p>
+          <div class="panel-actions">
+            <button class="btn" id="overMapBtn" type="button">回地圖選城</button>
+            <button class="btn primary" id="retryBtn" type="button">再跳一次</button>
+          </div>
         </div>
       </div>
     </div>
@@ -301,52 +357,78 @@
 
       const BASE_W = 1280;
       const BASE_H = 720;
-      const GROUND_Y = 590;
-      const STORAGE_KEY = 'roo_mobile_best_v1';
+      const GROUND_Y = 588;
+      const STORAGE_PREFIX = 'roo_city_best_v1_';
 
-      const tabMap = document.getElementById('tabMap');
-      const tabRunner = document.getElementById('tabRunner');
-      const controlsBar = document.getElementById('controlsBar');
+      const brandTitle = document.getElementById('brandTitle');
+      const backMapBtn = document.getElementById('backMapBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const stageHud = document.getElementById('stageHud');
       const scoreText = document.getElementById('scoreText');
       const bestText = document.getElementById('bestText');
-      const extraStat = document.getElementById('extraStat');
+      const dashText = document.getElementById('dashText');
       const bannerEl = document.getElementById('banner');
+      const citySheet = document.getElementById('citySheet');
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetBest = document.getElementById('sheetBest');
+      const sheetDesc = document.getElementById('sheetDesc');
+      const closeSheetBtn = document.getElementById('closeSheetBtn');
+      const enterCityBtn = document.getElementById('enterCityBtn');
       const overlay = document.getElementById('overlay');
-      const panelTitle = document.getElementById('panelTitle');
-      const panelDesc = document.getElementById('panelDesc');
-      const startBtn = document.getElementById('startBtn');
-      const muteBtn = document.getElementById('muteBtn');
+      const overTitle = document.getElementById('overTitle');
+      const overDesc = document.getElementById('overDesc');
+      const overMapBtn = document.getElementById('overMapBtn');
+      const retryBtn = document.getElementById('retryBtn');
+      const controlsBar = document.getElementById('controlsBar');
 
-      const MAP_NODES = [
-        { key: '1', short: '珀斯', name: '珀斯 Perth', x: 358, y: 454 },
-        { key: '2', short: '阿德萊德', name: '阿德萊德 Adelaide', x: 655, y: 498 },
-        { key: '3', short: '布里斯本', name: '布里斯本 Brisbane', x: 874, y: 342 },
-        { key: '4', short: '雪梨', name: '雪梨 Sydney', x: 866, y: 465 },
-        { key: '5', short: '中心', name: '北領地/中心 Outback', x: 560, y: 270 }
+      // 5 個地圖城市設定（可依你貼的截圖微調 x, y）
+      const CITIES = [
+        {
+          id: 'perth', key: '1', short: '珀斯', name: '珀斯 Perth',
+          x: 358, y: 454, baseSpeed: 520,
+          desc: '西岸夕陽節奏中等，注意白蟻丘與低空回力鏢。',
+          skyTop: '#7c2d12', skyBot: '#fb923c', groundTop: '#b45309', groundBot: '#451a03', hill: '#5c2d16'
+        },
+        {
+          id: 'adelaide', key: '2', short: '阿德萊德', name: '阿德萊德 Adelaide',
+          x: 655, y: 498, baseSpeed: 545,
+          desc: '南澳葡萄園與紅土交界，節奏平穩適合練二段跳。',
+          skyTop: '#312e81', skyBot: '#f59e0b', groundTop: '#9a3412', groundBot: '#431407', hill: '#3f3f46'
+        },
+        {
+          id: 'brisbane', key: '3', short: '布里斯本', name: '布里斯本 Brisbane',
+          x: 874, y: 342, baseSpeed: 575,
+          desc: '陽光海岸微加速，尤加利葉與回力鏢出現更密集。',
+          skyTop: '#0369a1', skyBot: '#bae6fd', groundTop: '#c25934', groundBot: '#5c230f', hill: '#166534'
+        },
+        {
+          id: 'sydney', key: '4', short: '雪梨', name: '雪梨 Sydney',
+          x: 866, y: 465, baseSpeed: 605,
+          desc: '港灣高節奏跑酷，考驗蹲下閃避與衝刺時機。',
+          skyTop: '#0f172a', skyBot: '#38bdf8', groundTop: '#9a3412', groundBot: '#292524', hill: '#1e3a8a'
+        },
+        {
+          id: 'outback', key: '5', short: '中心', name: '北領地／中心 Outback',
+          x: 560, y: 270, baseSpeed: 635,
+          desc: '紅土內陸極限關卡！速度最快、獎勵加成最高。',
+          skyTop: '#450a0a', skyBot: '#f97316', groundTop: '#b91c1c', groundBot: '#2b0909', hill: '#7c2d12'
+        }
       ];
 
-      // 視圖變換（支援手機直向/橫向自適應）
-      let viewScale = 1;
-      let viewOffsetX = 0;
-      let viewOffsetY = 0;
-
+      let viewScale = 1, viewOffsetX = 0, viewOffsetY = 0;
       function resizeCanvas() {
         const rect = stageWrap.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.max(1, Math.round(rect.width * dpr));
         canvas.height = Math.max(1, Math.round(rect.height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const scaleX = rect.width / BASE_W;
-        const scaleY = rect.height / BASE_H;
-        viewScale = Math.min(scaleX, scaleY);
+        viewScale = Math.min(rect.width / BASE_W, rect.height / BASE_H);
         viewOffsetX = (rect.width - BASE_W * viewScale) * 0.5;
         viewOffsetY = (rect.height - BASE_H * viewScale) * 0.5;
       }
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // Web Audio 音效
       const audio = (() => {
         let ac = null, muted = false;
         function tone(f1, f2, dur, type = 'sine', vol = 0.12) {
@@ -369,87 +451,96 @@
           o.start(now); o.stop(now + dur);
         }
         return {
-          hop: () => tone(280, 620, 0.14, 'triangle', 0.13),
-          coin: () => tone(860, 1340, 0.11, 'sine', 0.12),
+          tap: () => tone(420, 620, 0.08, 'triangle', 0.09),
+          jump: () => tone(250, 580, 0.14, 'triangle', 0.13),
+          doubleJump: () => tone(440, 880, 0.15, 'sine', 0.14),
+          pickup: () => tone(840, 1320, 0.11, 'sine', 0.11),
           hit: () => tone(170, 52, 0.25, 'sawtooth', 0.16),
           toggle: () => (muted = !muted)
         };
       })();
 
-      let best = Number(localStorage.getItem(STORAGE_KEY) || 0);
-      bestText.textContent = best;
+      function getCityBest(id) {
+        return Number(localStorage.getItem(STORAGE_PREFIX + id) || 0);
+      }
+      function setCityBest(id, val) {
+        localStorage.setItem(STORAGE_PREFIX + id, String(val));
+      }
 
-      const game = { mode: 'map', phase: 'menu', score: 0, bannerTimer: 0 };
-
-      const mapState = {
-        currentNode: 4,
-        fromX: MAP_NODES[4].x, fromY: MAP_NODES[4].y,
-        toX: MAP_NODES[4].x, toY: MAP_NODES[4].y,
-        x: MAP_NODES[4].x, y: MAP_NODES[4].y,
-        hopT: 1, hopArc: 0, hp: 3,
-        targetNode: 2, targetType: 'coin',
-        stormNode: 3, stormTimer: 2.2, stormWarning: 1.1, stormActiveTimer: 0
+      const appState = {
+        screen: 'map', // 'map' | 'stage'
+        selectedCityIdx: 3,
+        phase: 'idle', // 'playing' | 'gameover'
+        bannerTimer: 0
       };
 
       const runner = {
-        x: 220, y: GROUND_Y, vy: 0, grounded: true, jumps: 0, duck: false,
-        speed: 540, spawnIn: 1.0, obstacles: [], dash: 0
+        score: 0,
+        dashEnergy: 0,
+        dashTimer: 0,
+        speed: 580,
+        scroll: 0,
+        spawnObsIn: 1.1,
+        spawnItemIn: 0.65,
+        x: 215,
+        y: GROUND_Y,
+        vy: 0,
+        grounded: true,
+        jumps: 0,
+        coyote: 0,
+        buffer: 0,
+        duck: false,
+        flip: 0,
+        obstacles: [],
+        items: [],
+        particles: []
       };
 
       function showBanner(msg) {
         bannerEl.textContent = msg;
         bannerEl.classList.add('show');
-        game.bannerTimer = 1.4;
+        appState.bannerTimer = 1.4;
+      }
+
+      function selectCity(idx) {
+        appState.selectedCityIdx = idx;
+        const c = CITIES[idx];
+        sheetTitle.textContent = c.name;
+        sheetBest.textContent = `最高 ${getCityBest(c.id)}`;
+        sheetDesc.textContent = c.desc;
+        citySheet.classList.add('open');
+        audio.tap();
       }
 
       function buildControls() {
         controlsBar.innerHTML = '';
-        if (game.mode === 'map') {
+        if (appState.screen === 'map') {
           controlsBar.className = 'controls';
-          MAP_NODES.forEach((n, idx) => {
+          CITIES.forEach((c, idx) => {
             const btn = document.createElement('button');
             btn.className = 'ctrl-btn';
             btn.type = 'button';
-            btn.textContent = `${n.key}. ${n.short}`;
-            btn.addEventListener('pointerdown', (e) => {
-              e.preventDefault();
-              btn.classList.add('active');
-              hopToNode(idx);
-            });
-            const clear = () => btn.classList.remove('active');
-            btn.addEventListener('pointerup', clear);
-            btn.addEventListener('pointercancel', clear);
-            btn.addEventListener('pointerleave', clear);
+            btn.textContent = `${c.key}. ${c.short}`;
+            btn.addEventListener('click', () => selectCity(idx));
             controlsBar.appendChild(btn);
           });
         } else {
-          controlsBar.className = 'controls runner-mode';
+          controlsBar.className = 'controls stage-mode';
           const duckBtn = document.createElement('button');
           duckBtn.className = 'ctrl-btn';
           duckBtn.type = 'button';
           duckBtn.textContent = '⬇ 按住蹲下';
-          duckBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            duckBtn.classList.add('active');
-            runner.duck = true;
-          });
-          const releaseDuck = () => {
-            duckBtn.classList.remove('active');
-            runner.duck = false;
-          };
+          duckBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); duckBtn.classList.add('active'); runner.duck = true; });
+          const releaseDuck = () => { duckBtn.classList.remove('active'); runner.duck = false; };
           duckBtn.addEventListener('pointerup', releaseDuck);
           duckBtn.addEventListener('pointercancel', releaseDuck);
           duckBtn.addEventListener('pointerleave', releaseDuck);
 
           const jumpBtn = document.createElement('button');
-          jumpBtn.className = 'ctrl-btn runner-jump';
+          jumpBtn.className = 'ctrl-btn jump';
           jumpBtn.type = 'button';
           jumpBtn.textContent = '⬆ 跳躍 / 二段跳';
-          jumpBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            jumpBtn.classList.add('active');
-            runnerJump();
-          });
+          jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); jumpBtn.classList.add('active'); queueJump(); });
           const releaseJump = () => jumpBtn.classList.remove('active');
           jumpBtn.addEventListener('pointerup', releaseJump);
           jumpBtn.addEventListener('pointercancel', releaseJump);
@@ -459,171 +550,234 @@
         }
       }
 
-      function pickNextTarget() {
-        const choices = MAP_NODES.map((_, i) => i).filter(i => i !== mapState.currentNode);
-        mapState.targetNode = choices[Math.floor(Math.random() * choices.length)];
-        mapState.targetType = Math.random() < 0.55 ? 'coin' : 'leaf';
-      }
-
-      function pickNextStorm() {
-        const choices = MAP_NODES.map((_, i) => i).filter(i => i !== mapState.targetNode);
-        mapState.stormNode = choices[Math.floor(Math.random() * choices.length)];
-        mapState.stormTimer = Math.max(1.2, 2.2 - game.score * 0.0012);
-        mapState.stormWarning = mapState.stormTimer * 0.55;
-        mapState.stormActiveTimer = 0;
-      }
-
-      function hopToNode(idx) {
-        if (game.mode !== 'map' || game.phase !== 'playing') return;
-        const node = MAP_NODES[idx];
-        mapState.currentNode = idx;
-        mapState.fromX = mapState.x;
-        mapState.fromY = mapState.y;
-        mapState.toX = node.x;
-        mapState.toY = node.y;
-        mapState.hopT = 0;
-        audio.hop();
-      }
-
-      function runnerJump() {
-        if (game.mode !== 'runner' || game.phase !== 'playing') return;
-        if (runner.grounded || runner.jumps < 2) {
-          runner.vy = runner.grounded ? -820 : -740;
-          runner.grounded = false;
-          runner.jumps += 1;
-          audio.hop();
-        }
-      }
-
-      function startGame() {
-        game.phase = 'playing';
-        game.score = 0;
+      function enterSelectedCity() {
+        const c = CITIES[appState.selectedCityIdx];
+        appState.screen = 'stage';
+        appState.phase = 'playing';
+        citySheet.classList.remove('open');
         overlay.classList.add('hidden');
-        if (game.mode === 'map') {
-          mapState.hp = 3;
-          mapState.currentNode = 4;
-          mapState.x = mapState.fromX = mapState.toX = MAP_NODES[4].x;
-          mapState.y = mapState.fromY = mapState.toY = MAP_NODES[4].y;
-          mapState.hopT = 1;
-          pickNextTarget();
-          pickNextStorm();
-          showBanner('點地圖或下方按鈕跳向發光點！');
-        } else {
-          runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true; runner.jumps = 0;
-          runner.speed = 540; runner.obstacles = []; runner.spawnIn = 1.0; runner.dash = 0;
-          showBanner('橫向跑酷開始！');
-        }
-        updateHud();
-      }
+        backMapBtn.style.display = 'inline-flex';
+        stageHud.style.display = 'flex';
+        brandTitle.textContent = `🦘 ${c.name}`;
 
-      function gameOver(msg) {
-        game.phase = 'gameover';
-        const finalScore = Math.floor(game.score);
-        if (finalScore > best) {
-          best = finalScore;
-          localStorage.setItem(STORAGE_KEY, String(best));
-        }
-        bestText.textContent = best;
-        panelTitle.textContent = '本局結束！';
-        panelDesc.textContent = `${msg} 本局分數：${finalScore}｜最高分：${best}`;
-        startBtn.textContent = '再玩一次';
-        overlay.classList.remove('hidden');
-      }
+        runner.score = 0;
+        runner.dashEnergy = 0;
+        runner.dashTimer = 0;
+        runner.speed = c.baseSpeed;
+        runner.scroll = 0;
+        runner.spawnObsIn = 1.05;
+        runner.spawnItemIn = 0.6;
+        runner.x = 215;
+        runner.y = GROUND_Y;
+        runner.vy = 0;
+        runner.grounded = true;
+        runner.jumps = 0;
+        runner.coyote = 0;
+        runner.buffer = 0;
+        runner.duck = false;
+        runner.flip = 0;
+        runner.obstacles = [];
+        runner.items = [];
+        runner.particles = [];
 
-      function switchMode(newMode) {
-        game.mode = newMode;
-        tabMap.classList.toggle('active', newMode === 'map');
-        tabRunner.classList.toggle('active', newMode === 'runner');
+        bestText.textContent = getCityBest(c.id);
+        updateStageHud();
         buildControls();
-        game.phase = 'menu';
-        panelTitle.textContent = newMode === 'map' ? '澳洲 5 城地圖跳' : '澳洲橫向跑酷';
-        panelDesc.textContent = newMode === 'map'
-          ? '直接點地圖上的 5 個城市圓點（或按底部按鈕），帶袋鼠收集金幣與尤加利葉，避開紅色沙塵暴！'
-          : '點畫布或右下角跳躍（支援二段跳），按住左下角蹲下閃避。';
-        startBtn.textContent = '開始遊戲';
-        overlay.classList.remove('hidden');
-        updateHud();
+        showBanner(`進入 ${c.short}！開始跳躍`);
+        audio.tap();
       }
 
-      function updateHud() {
-        scoreText.textContent = Math.floor(game.score);
-        extraStat.textContent = game.mode === 'map'
-          ? ('❤️'.repeat(Math.max(0, mapState.hp)) || '💔')
-          : `衝刺 ${Math.floor(runner.dash)}%`;
+      function backToMap() {
+        appState.screen = 'map';
+        appState.phase = 'idle';
+        overlay.classList.add('hidden');
+        backMapBtn.style.display = 'none';
+        stageHud.style.display = 'none';
+        brandTitle.textContent = '🗺️ 澳洲袋鼠跳｜選擇城市';
+        buildControls();
+        audio.tap();
+      }
+
+      function queueJump() {
+        if (appState.screen !== 'stage' || appState.phase !== 'playing') return;
+        runner.buffer = 0.14;
+      }
+
+      function doJump() {
+        if (runner.grounded || runner.coyote > 0) {
+          runner.vy = -820;
+          runner.grounded = false;
+          runner.coyote = 0;
+          runner.buffer = 0;
+          runner.jumps = 1;
+          runner.flip = 0;
+          audio.jump();
+        } else if (runner.jumps < 2) {
+          runner.vy = -740;
+          runner.buffer = 0;
+          runner.jumps = 2;
+          runner.flip = 0.01;
+          audio.doubleJump();
+        }
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 80 + Math.random() * 220;
+          runner.particles.push({
+            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
+            life: 0.35 + Math.random() * 0.3, color
+          });
+        }
+      }
+
+      function updateStageHud() {
+        const c = CITIES[appState.selectedCityIdx];
+        scoreText.textContent = Math.floor(runner.score);
+        bestText.textContent = Math.max(getCityBest(c.id), Math.floor(runner.score));
+        dashText.textContent = runner.dashTimer > 0 ? '無敵!' : `${Math.floor(runner.dashEnergy)}%`;
+      }
+
+      function gameOver() {
+        appState.phase = 'gameover';
+        const c = CITIES[appState.selectedCityIdx];
+        const finalScore = Math.floor(runner.score);
+        const prevBest = getCityBest(c.id);
+        const bestVal = Math.max(prevBest, finalScore);
+        setCityBest(c.id, bestVal);
+        spawnParticles(runner.x, runner.y - 45, '#ef4444', 18);
+        audio.hit();
+
+        overTitle.textContent = `${c.short} 挑戰結束`;
+        overDesc.textContent = `本局分數：${finalScore}｜${c.short} 最高：${bestVal}`;
+        overlay.classList.remove('hidden');
       }
 
       function update(dt) {
-        if (game.bannerTimer > 0) {
-          game.bannerTimer -= dt;
-          if (game.bannerTimer <= 0) bannerEl.classList.remove('show');
+        if (appState.bannerTimer > 0) {
+          appState.bannerTimer -= dt;
+          if (appState.bannerTimer <= 0) bannerEl.classList.remove('show');
         }
-        if (game.phase !== 'playing') return;
 
-        if (game.mode === 'map') {
-          if (mapState.hopT < 1) {
-            mapState.hopT = Math.min(1, mapState.hopT + dt * 3.5);
-            const t = mapState.hopT;
-            mapState.x = mapState.fromX + (mapState.toX - mapState.fromX) * t;
-            mapState.y = mapState.fromY + (mapState.toY - mapState.fromY) * t;
-            mapState.hopArc = Math.sin(t * Math.PI) * 78;
-          } else {
-            mapState.hopArc = 0;
-            if (mapState.currentNode === mapState.targetNode) {
-              game.score += mapState.targetType === 'coin' ? 100 : 75;
-              audio.coin();
-              pickNextTarget();
-            }
-          }
+        if (appState.screen !== 'stage') return;
 
-          if (mapState.stormActiveTimer > 0) {
-            mapState.stormActiveTimer -= dt;
-            if (mapState.currentNode === mapState.stormNode && mapState.hopT >= 0.85) {
-              mapState.hp -= 1;
-              mapState.stormActiveTimer = 0;
-              audio.hit();
-              showBanner('被沙塵暴打中！扣 1 血');
-              if (mapState.hp <= 0) { gameOver('血量歸零！'); return; }
-              pickNextStorm();
-            }
-          } else {
-            mapState.stormTimer -= dt;
-            if (mapState.stormTimer <= 0) mapState.stormActiveTimer = 0.55;
-          }
-          updateHud();
-        } else {
-          runner.speed = 540 + Math.min(560, game.score * 0.22);
-          game.score += runner.speed * dt * 0.05;
-          runner.vy += (runner.duck && !runner.grounded ? 3100 : 2250) * dt;
-          runner.y += runner.vy * dt;
-          if (runner.y >= GROUND_Y) {
-            runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true; runner.jumps = 0;
-          }
-          runner.spawnIn -= dt;
-          if (runner.spawnIn <= 0) {
-            const air = Math.random() < 0.25;
-            runner.obstacles.push({ x: BASE_W + 60, y: air ? GROUND_Y - 62 : GROUND_Y, w: 58, h: 68, air });
-            runner.spawnIn = Math.max(0.75, 1.45 - game.score * 0.0005);
-          }
-          const rh = runner.duck && runner.grounded ? 52 : 92;
-          for (let i = runner.obstacles.length - 1; i >= 0; i--) {
-            const ob = runner.obstacles[i];
-            ob.x -= runner.speed * (ob.air ? 1.2 : 1) * dt;
-            const hit =
-              runner.x + 22 > ob.x - ob.w * 0.38 &&
-              runner.x - 22 < ob.x + ob.w * 0.38 &&
-              runner.y > ob.y - ob.h * 0.85 &&
-              runner.y - rh < ob.y;
-            if (hit) { audio.hit(); gameOver('撞到障礙物！'); return; }
-            if (ob.x < -100) runner.obstacles.splice(i, 1);
-          }
-          updateHud();
+        for (let i = runner.particles.length - 1; i >= 0; i--) {
+          const p = runner.particles[i];
+          p.life -= dt;
+          p.vy += 680 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life <= 0) runner.particles.splice(i, 1);
         }
+
+        if (appState.phase !== 'playing') return;
+
+        const c = CITIES[appState.selectedCityIdx];
+        const dashing = runner.dashTimer > 0;
+        if (dashing) runner.dashTimer = Math.max(0, runner.dashTimer - dt);
+
+        const targetSpeed = c.baseSpeed + Math.min(540, runner.score * 0.22);
+        runner.speed = dashing ? targetSpeed * 1.5 : targetSpeed;
+        runner.scroll += runner.speed * dt;
+        runner.score += runner.speed * dt * 0.055 * (dashing ? 1.5 : 1);
+
+        if (runner.grounded) runner.coyote = 0.09;
+        else runner.coyote = Math.max(0, runner.coyote - dt);
+
+        if (runner.buffer > 0) {
+          runner.buffer = Math.max(0, runner.buffer - dt);
+          doJump();
+        }
+
+        runner.vy += (runner.duck && !runner.grounded ? 3100 : 2250) * dt;
+        runner.y += runner.vy * dt;
+        if (runner.y >= GROUND_Y) {
+          runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true; runner.jumps = 0; runner.flip = 0;
+        }
+        if (runner.flip > 0) {
+          runner.flip += dt * 13;
+          if (runner.flip >= Math.PI * 2) runner.flip = 0;
+        }
+
+        runner.spawnObsIn -= dt;
+        if (runner.spawnObsIn <= 0) {
+          const r = Math.random();
+          const type = r < 0.4 ? 'termite' : r < 0.75 ? 'shrub' : 'boomerang';
+          runner.obstacles.push({
+            type,
+            x: BASE_W + 60,
+            y: type === 'boomerang' ? GROUND_Y - 58 : GROUND_Y,
+            w: 60, h: type === 'boomerang' ? 30 : 72,
+            rot: 0
+          });
+          runner.spawnObsIn = Math.max(0.72, 1.48 - (runner.speed - 500) * 0.0012) * (0.85 + Math.random() * 0.45);
+        }
+
+        runner.spawnItemIn -= dt;
+        if (runner.spawnItemIn <= 0) {
+          runner.items.push({
+            isCoin: Math.random() < 0.45,
+            x: BASE_W + 40,
+            y: GROUND_Y - [48, 125, 200][Math.floor(Math.random() * 3)],
+            phase: Math.random() * 6
+          });
+          runner.spawnItemIn = 0.55 + Math.random() * 0.7;
+        }
+
+        const rh = runner.duck && runner.grounded ? 52 : 92;
+        const rBox = { x: runner.x - 22, y: runner.y - rh + 8, w: 44, h: rh - 12 };
+
+        for (let i = runner.obstacles.length - 1; i >= 0; i--) {
+          const ob = runner.obstacles[i];
+          ob.x -= runner.speed * (ob.type === 'boomerang' ? 1.22 : 1) * dt;
+          if (ob.type === 'boomerang') ob.rot += dt * 18;
+
+          const oBox = { x: ob.x - ob.w * 0.36, y: ob.y - ob.h * 0.85, w: ob.w * 0.72, h: ob.h * 0.85 };
+          const hit = rBox.x < oBox.x + oBox.w && rBox.x + rBox.w > oBox.x && rBox.y < oBox.y + oBox.h && rBox.y + rBox.h > oBox.y;
+          if (hit) {
+            if (dashing) {
+              spawnParticles(ob.x, ob.y - 25, '#fbbf24', 12);
+              runner.score += 30;
+              runner.obstacles.splice(i, 1);
+              continue;
+            }
+            gameOver();
+            return;
+          }
+          if (ob.x < -120) runner.obstacles.splice(i, 1);
+        }
+
+        for (let i = runner.items.length - 1; i >= 0; i--) {
+          const it = runner.items[i];
+          it.x -= runner.speed * dt;
+          it.phase += dt * 5;
+          const iy = it.y + Math.sin(it.phase) * 8;
+          if (Math.hypot(runner.x - it.x, (runner.y - 46) - iy) < 62) {
+            runner.score += it.isCoin ? 50 : 25;
+            if (!dashing) {
+              runner.dashEnergy = Math.min(100, runner.dashEnergy + (it.isCoin ? 28 : 18));
+              if (runner.dashEnergy >= 100) {
+                runner.dashEnergy = 0;
+                runner.dashTimer = 4.0;
+                showBanner('澳幣衝刺發動！無敵狂飆！');
+              }
+            }
+            spawnParticles(it.x, iy, it.isCoin ? '#facc15' : '#34d399', 8);
+            audio.pickup();
+            runner.items.splice(i, 1);
+            continue;
+          }
+          if (it.x < -100) runner.items.splice(i, 1);
+        }
+
+        updateStageHud();
       }
 
-      function drawAustraliaMap() {
+      function drawMapScreen() {
         const sea = ctx.createLinearGradient(0, 0, 0, BASE_H);
         sea.addColorStop(0, '#0f2942');
-        sea.addColorStop(1, '#091624');
+        sea.addColorStop(1, '#08131f');
         ctx.fillStyle = sea;
         ctx.fillRect(0, 0, BASE_W, BASE_H);
 
@@ -643,87 +797,129 @@
         ctx.roundRect(775, 595, 68, 56, 12);
         ctx.fill(); ctx.stroke();
 
-        MAP_NODES.forEach((n, idx) => {
-          const isTarget = idx === mapState.targetNode;
-          const isStorm = idx === mapState.stormNode;
-
-          if (isStorm) {
-            const danger = mapState.stormActiveTimer > 0 || mapState.stormTimer <= mapState.stormWarning;
-            ctx.fillStyle = mapState.stormActiveTimer > 0
-              ? 'rgba(239, 68, 68, 0.56)'
-              : danger ? 'rgba(249, 115, 22, 0.36)' : 'rgba(239, 68, 68, 0.16)';
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, 64, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          if (isTarget) {
+        CITIES.forEach((c, idx) => {
+          const selected = idx === appState.selectedCityIdx && citySheet.classList.contains('open');
+          if (selected) {
             ctx.strokeStyle = '#fde047';
             ctx.lineWidth = 5;
             ctx.beginPath();
-            ctx.arc(n.x, n.y, 44 + Math.sin(performance.now() * 0.008) * 6, 0, Math.PI * 2);
+            ctx.arc(c.x, c.y, 40 + Math.sin(performance.now() * 0.008) * 5, 0, Math.PI * 2);
             ctx.stroke();
           }
-
-          ctx.fillStyle = isTarget ? '#facc15' : '#fffbeb';
+          ctx.fillStyle = selected ? '#facc15' : '#fffbeb';
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+          ctx.arc(c.x, c.y, 23, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#1f2937';
-          ctx.font = '900 20px sans-serif';
+          ctx.font = '900 19px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(n.key, n.x, n.y + 1);
+          ctx.fillText(c.key, c.x, c.y + 1);
 
           ctx.fillStyle = '#fef3c7';
           ctx.font = '700 18px "Noto Sans TC", sans-serif';
-          ctx.fillText(n.name, n.x, n.y + 44);
+          ctx.fillText(c.name, c.x, c.y + 44);
         });
-
-        const rx = mapState.x;
-        const ry = mapState.y - mapState.hopArc;
-        ctx.fillStyle = '#b45d2d';
-        ctx.beginPath();
-        ctx.ellipse(rx, ry - 18, 22, 28, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(rx + 8, ry - 44, 15, 0, Math.PI * 2);
-        ctx.fill();
       }
 
-      function drawRunner() {
+      function drawStageScreen() {
+        const c = CITIES[appState.selectedCityIdx];
         const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        sky.addColorStop(0, '#1d4ed8');
-        sky.addColorStop(1, '#fdba74');
+        sky.addColorStop(0, c.skyTop);
+        sky.addColorStop(1, c.skyBot);
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, BASE_W, GROUND_Y);
 
-        ctx.fillStyle = '#9a3412';
+        // 遠山與剪影
+        ctx.fillStyle = c.hill;
+        const shift = (runner.scroll * 0.25) % 240;
+        for (let x = -240; x <= BASE_W + 240; x += 240) {
+          ctx.beginPath();
+          ctx.arc(x - shift, GROUND_Y - 120, 42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const ground = ctx.createLinearGradient(0, GROUND_Y, 0, BASE_H);
+        ground.addColorStop(0, c.groundTop);
+        ground.addColorStop(1, c.groundBot);
+        ctx.fillStyle = ground;
         ctx.fillRect(0, GROUND_Y, BASE_W, BASE_H - GROUND_Y);
 
-        const h = runner.duck && runner.grounded ? 52 : 92;
+        // 收集物
+        for (const it of runner.items) {
+          const iy = it.y + Math.sin(it.phase) * 8;
+          ctx.fillStyle = it.isCoin ? '#facc15' : '#10b981';
+          ctx.beginPath();
+          ctx.arc(it.x, iy, 19, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 障礙物
+        for (const ob of runner.obstacles) {
+          ctx.save();
+          ctx.translate(ob.x, ob.y);
+          if (ob.type === 'boomerang') {
+            ctx.rotate(ob.rot);
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(-24, -8); ctx.quadraticCurveTo(0, 14, 24, -8);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = ob.type === 'termite' ? '#7c2d12' : '#15803d';
+            ctx.beginPath();
+            ctx.moveTo(-30, 0); ctx.lineTo(0, -ob.h); ctx.lineTo(30, 0);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 袋鼠
+        ctx.save();
+        ctx.translate(runner.x, runner.y);
+        if (runner.dashTimer > 0) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(0, -45, 56, 46, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        if (runner.flip > 0) {
+          ctx.translate(0, -46); ctx.rotate(runner.flip); ctx.translate(0, 46);
+        }
+        const duckScale = runner.duck && runner.grounded ? 0.6 : 1;
+        ctx.scale(1, duckScale);
+
         ctx.fillStyle = '#b45d2d';
         ctx.beginPath();
-        ctx.ellipse(runner.x, runner.y - h * 0.5, 28, h * 0.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -46, 28, 38, 0.2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.beginPath();
+        ctx.arc(20, -82, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
-        for (const ob of runner.obstacles) {
-          ctx.fillStyle = ob.air ? '#f59e0b' : '#451a03';
-          ctx.fillRect(ob.x - ob.w * 0.5, ob.y - ob.h, ob.w, ob.h);
+        for (const p of runner.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / 0.65);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
         }
       }
 
       function render() {
         const rect = stageWrap.getBoundingClientRect();
-        ctx.fillStyle = '#091624';
+        ctx.fillStyle = '#08131f';
         ctx.fillRect(0, 0, rect.width, rect.height);
-
         ctx.save();
         ctx.translate(viewOffsetX, viewOffsetY);
         ctx.scale(viewScale, viewScale);
-        if (game.mode === 'map') drawAustraliaMap();
-        else drawRunner();
+        if (appState.screen === 'map') drawMapScreen();
+        else drawStageScreen();
         ctx.restore();
       }
 
@@ -738,46 +934,52 @@
       requestAnimationFrame(loop);
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (game.phase !== 'playing') return;
         const rect = canvas.getBoundingClientRect();
         const bx = (e.clientX - rect.left - viewOffsetX) / viewScale;
         const by = (e.clientY - rect.top - viewOffsetY) / viewScale;
 
-        if (game.mode === 'map') {
-          let bestIdx = -1, bestDist = 115;
-          MAP_NODES.forEach((n, idx) => {
-            const d = Math.hypot(bx - n.x, by - n.y);
+        if (appState.screen === 'map') {
+          let bestIdx = -1, bestDist = 110;
+          CITIES.forEach((c, idx) => {
+            const d = Math.hypot(bx - c.x, by - c.y);
             if (d < bestDist) { bestDist = d; bestIdx = idx; }
           });
-          if (bestIdx !== -1) hopToNode(bestIdx);
-        } else {
-          runnerJump();
+          if (bestIdx !== -1) selectCity(bestIdx);
+        } else if (appState.phase === 'playing') {
+          queueJump();
         }
       });
 
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'KeyR') startGame();
-        if (game.mode === 'map') {
+        if (appState.screen === 'map') {
           const idx = ['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);
-          if (idx !== -1) hopToNode(idx);
+          if (idx !== -1) selectCity(idx);
+          if (e.code === 'Enter' && citySheet.classList.contains('open')) enterSelectedCity();
         } else {
-          if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) runnerJump(); }
+          if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+            e.preventDefault(); if (!e.repeat) queueJump();
+          }
           if (e.code === 'ArrowDown' || e.code === 'KeyS') runner.duck = true;
+          if (e.code === 'KeyR') enterSelectedCity();
+          if (e.code === 'Escape') backToMap();
         }
       });
       window.addEventListener('keyup', (e) => {
         if (e.code === 'ArrowDown' || e.code === 'KeyS') runner.duck = false;
       });
 
-      tabMap.addEventListener('click', () => switchMode('map'));
-      tabRunner.addEventListener('click', () => switchMode('runner'));
-      startBtn.addEventListener('click', startGame);
+      closeSheetBtn.addEventListener('click', () => citySheet.classList.remove('open'));
+      enterCityBtn.addEventListener('click', enterSelectedCity);
+      backMapBtn.addEventListener('click', backToMap);
+      overMapBtn.addEventListener('click', backToMap);
+      retryBtn.addEventListener('click', enterSelectedCity);
       muteBtn.addEventListener('click', () => {
         const m = audio.toggle();
         muteBtn.textContent = m ? '🔇 靜音' : '🔊 音效';
       });
 
       buildControls();
+      showBanner('點地圖上的城市圓點，再按「進入城市」');
     })();
   </script>
 </body>
