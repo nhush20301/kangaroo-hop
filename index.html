@@ -2,20 +2,25 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>澳洲袋鼠跳 Outback Roo Hop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>澳洲袋鼠跳 手機版 Outback Roo Hop</title>
   <style>
     :root {
-      --bg-dark: #191310;
-      --card-bg: #241b16;
+      --bg-1: #2f1e15;
+      --bg-2: #120d0a;
+      --card: rgba(34, 24, 18, 0.92);
       --accent: #f59e0b;
-      --accent-2: #10b981;
+      --accent-2: #f97316;
       --text: #fef3c7;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -23,31 +28,77 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at top, #36241b, var(--bg-dark));
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, var(--bg-1), var(--bg-2));
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
     }
 
     .app {
-      width: min(96vw, 1100px);
+      width: 100%;
+      height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: calc(8px + var(--safe-top)) 10px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+    }
+
+    .topbar {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: 42px;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: var(--card);
+      color: #fde68a;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1d1106;
+      border-color: transparent;
+    }
+
+    .icon-btn {
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 243, 205, 0.22);
+      background: var(--card);
+      color: #fffbeb;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .stage-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
+      height: 100%;
+      min-height: 0;
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
-      background: #1a120d;
+      background: #0b1929;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
     }
 
     canvas {
@@ -61,114 +112,58 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      padding: 14px 18px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    .hud-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
     .stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill {
-      pointer-events: auto;
-      background: rgba(20, 14, 10, 0.62);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 243, 205, 0.16);
-      color: #fffbeb;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: clamp(12px, 1.5vw, 15px);
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      display: inline-flex;
-      align-items: center;
       gap: 6px;
     }
 
-    .dash-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(20, 14, 10, 0.62);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 243, 205, 0.16);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: clamp(12px, 1.4vw, 14px);
-      font-weight: 700;
-    }
-
-    .dash-bar {
-      width: clamp(76px, 12vw, 140px);
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-
-    .dash-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #34d399, #fbbf24, #fb7185);
-      transition: width 0.08s linear;
-    }
-
-    .icon-btn {
-      pointer-events: auto;
-      background: rgba(20, 14, 10, 0.68);
-      border: 1px solid rgba(255, 243, 205, 0.2);
+    .pill {
+      background: rgba(10, 18, 30, 0.74);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 243, 205, 0.18);
       color: #fffbeb;
-      border-radius: 12px;
-      padding: 7px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .icon-btn:hover {
-      background: rgba(45, 30, 20, 0.85);
-    }
-
-    .milestone {
-      align-self: center;
-      background: rgba(245, 158, 11, 0.92);
-      color: #1f1306;
-      padding: 6px 18px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-weight: 900;
-      font-size: clamp(14px, 2vw, 20px);
-      opacity: 0;
-      transform: translateY(-8px) scale(0.95);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      font-size: 12.5px;
+      font-weight: 800;
     }
 
-    .milestone.show {
+    .banner {
+      align-self: center;
+      background: rgba(245, 158, 11, 0.95);
+      color: #1e1206;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-align: center;
+      max-width: 92%;
+    }
+
+    .banner.show {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(18, 12, 8, 0.72);
+      background: rgba(9, 15, 24, 0.76);
       backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      transition: opacity 0.2s ease;
+      padding: 16px;
     }
 
     .overlay.hidden {
@@ -177,1030 +172,612 @@
     }
 
     .panel {
-      max-width: 460px;
       width: 100%;
-      background: rgba(34, 24, 18, 0.94);
+      max-width: 420px;
+      background: rgba(31, 22, 17, 0.96);
       border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 20px;
-      padding: 24px;
+      padding: 20px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
     }
 
     .panel h1 {
       margin: 0 0 6px;
-      font-size: clamp(24px, 3.6vw, 34px);
       color: #fbbf24;
+      font-size: 24px;
     }
 
     .panel p {
-      margin: 6px 0 16px;
-      font-size: 14px;
+      margin: 0 0 14px;
+      font-size: 13.5px;
       line-height: 1.55;
       color: #fde68a;
     }
 
-    .score-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .score-box {
-      background: rgba(0, 0, 0, 0.28);
-      border-radius: 12px;
-      padding: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .score-box span {
-      display: block;
-      font-size: 12px;
-      opacity: 0.75;
-    }
-
-    .score-box strong {
-      font-size: 24px;
-      color: #fffbeb;
-    }
-
     .primary-btn {
       width: 100%;
+      min-height: 48px;
       border: none;
       border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 17px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1c1005;
+      font-size: 16px;
       font-weight: 900;
-      color: #1e1207;
-      background: linear-gradient(135deg, #fbbf24, #f97316);
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
-    }
-
-    .primary-btn:hover {
-      filter: brightness(1.06);
     }
 
     .controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
     }
 
-    .touch-group {
-      display: flex;
-      gap: 10px;
-      width: 100%;
+    .controls.runner-mode {
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
     }
 
-    .touch-btn {
-      flex: 1;
-      border: 1px solid rgba(255, 243, 205, 0.16);
-      background: var(--card-bg);
-      color: var(--text);
+    .ctrl-btn {
+      min-height: 56px;
       border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 15px;
-      font-weight: 800;
+      border: 1px solid rgba(255, 243, 205, 0.18);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 900;
       cursor: pointer;
       touch-action: none;
-    }
-
-    .touch-btn:active, .touch-btn.active {
-      background: #b45309;
-      color: #fff;
-      transform: translateY(1px);
-    }
-
-    .hint {
-      font-size: 12px;
-      opacity: 0.75;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
+      padding: 4px;
+    }
+
+    .ctrl-btn.runner-jump {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(249, 115, 22, 0.28));
+      border-color: rgba(251, 191, 36, 0.5);
+      font-size: 15px;
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.active {
+      background: #d97706;
+      color: #fff;
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 520px) {
+      .ctrl-btn {
+        font-size: 11.5px;
+        min-height: 54px;
+      }
+      .tab-btn {
+        font-size: 12.5px;
+      }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="stage-wrap">
-      <canvas id="game" width="1280" height="720"></canvas>
+    <div class="topbar">
+      <div class="mode-tabs">
+        <button class="tab-btn active" id="tabMap" type="button">🗺️ 5 城地圖跳</button>
+        <button class="tab-btn" id="tabRunner" type="button">🦘 橫向跑酷</button>
+      </div>
+      <button class="icon-btn" id="muteBtn" type="button">🔊 音效</button>
+    </div>
 
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="game"></canvas>
       <div class="hud">
-        <div class="hud-top">
-          <div class="stats">
-            <div class="pill">分數 <span id="scoreText">0</span></div>
-            <div class="pill">最高 <span id="bestText">0</span></div>
-            <div class="dash-wrap">
-              <span>澳幣衝刺</span>
-              <div class="dash-bar"><div class="dash-fill" id="dashFill"></div></div>
-              <span id="dashStatus">0%</span>
-            </div>
-          </div>
-          <button class="icon-btn" id="muteBtn" type="button">🔊 音效開</button>
+        <div class="stats">
+          <div class="pill">分數 <span id="scoreText">0</span></div>
+          <div class="pill">最高 <span id="bestText">0</span></div>
+          <div class="pill" id="extraStat">❤️❤️❤️</div>
         </div>
-        <div class="milestone" id="milestone">里程碑！</div>
+        <div class="banner" id="banner">提示</div>
       </div>
 
       <div class="overlay" id="overlay">
         <div class="panel">
-          <h1 id="panelTitle">澳洲袋鼠跳</h1>
+          <h1 id="panelTitle">澳洲 5 城地圖跳</h1>
           <p id="panelDesc">
-            空白鍵 / 上鍵 / 點擊跳躍（支援二段跳翻滾）；下鍵 / S 蹲下閃避回力鏢。<br />
-            吃尤加利葉與金幣累積「澳幣衝刺」，能量滿自動無敵狂飆！
+            直接點地圖上的 5 個城市圓點（或按底部按鈕），帶袋鼠收集金幣與尤加利葉，避開紅色沙塵暴！
           </p>
-          <div class="score-grid" id="endStats" style="display:none;">
-            <div class="score-box">
-              <span>本局分數</span>
-              <strong id="finalScore">0</strong>
-            </div>
-            <div class="score-box">
-              <span>歷史最高</span>
-              <strong id="finalBest">0</strong>
-            </div>
-          </div>
-          <button class="primary-btn" id="startBtn" type="button">開始跳躍</button>
+          <button class="primary-btn" id="startBtn" type="button">開始遊戲</button>
         </div>
       </div>
     </div>
 
-    <div class="controls">
-      <div class="touch-group">
-        <button class="touch-btn" id="duckBtn" type="button">⬇ 蹲下 (S / ↓)</button>
-        <button class="touch-btn" id="jumpBtn" type="button">⬆ 跳躍 / 二段跳 (Space / ↑)</button>
-      </div>
-    </div>
-    <div class="hint">快捷鍵：Space / ↑ 跳躍（空中再按翻滾二段跳）｜ ↓ / S 蹲下 ｜ 衝刺滿自動發動 ｜ R 重新開始</div>
+    <div class="controls" id="controlsBar"></div>
   </div>
 
   <script>
     (() => {
+      const stageWrap = document.getElementById('stageWrap');
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
 
-      const W = 1280;
-      const H = 720;
-      const GROUND_Y = 585;
-      const STORAGE_KEY = 'outback_roo_hop_best_v1';
+      const BASE_W = 1280;
+      const BASE_H = 720;
+      const GROUND_Y = 590;
+      const STORAGE_KEY = 'roo_mobile_best_v1';
 
-      // DOM 元素
+      const tabMap = document.getElementById('tabMap');
+      const tabRunner = document.getElementById('tabRunner');
+      const controlsBar = document.getElementById('controlsBar');
       const scoreText = document.getElementById('scoreText');
       const bestText = document.getElementById('bestText');
-      const dashFill = document.getElementById('dashFill');
-      const dashStatus = document.getElementById('dashStatus');
-      const milestoneEl = document.getElementById('milestone');
+      const extraStat = document.getElementById('extraStat');
+      const bannerEl = document.getElementById('banner');
       const overlay = document.getElementById('overlay');
       const panelTitle = document.getElementById('panelTitle');
       const panelDesc = document.getElementById('panelDesc');
-      const endStats = document.getElementById('endStats');
-      const finalScoreEl = document.getElementById('finalScore');
-      const finalBestEl = document.getElementById('finalBest');
       const startBtn = document.getElementById('startBtn');
       const muteBtn = document.getElementById('muteBtn');
-      const jumpBtn = document.getElementById('jumpBtn');
-      const duckBtn = document.getElementById('duckBtn');
 
-      // Web Audio 合成音效
+      const MAP_NODES = [
+        { key: '1', short: '珀斯', name: '珀斯 Perth', x: 358, y: 454 },
+        { key: '2', short: '阿德萊德', name: '阿德萊德 Adelaide', x: 655, y: 498 },
+        { key: '3', short: '布里斯本', name: '布里斯本 Brisbane', x: 874, y: 342 },
+        { key: '4', short: '雪梨', name: '雪梨 Sydney', x: 866, y: 465 },
+        { key: '5', short: '中心', name: '北領地/中心 Outback', x: 560, y: 270 }
+      ];
+
+      // 視圖變換（支援手機直向/橫向自適應）
+      let viewScale = 1;
+      let viewOffsetX = 0;
+      let viewOffsetY = 0;
+
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const scaleX = rect.width / BASE_W;
+        const scaleY = rect.height / BASE_H;
+        viewScale = Math.min(scaleX, scaleY);
+        viewOffsetX = (rect.width - BASE_W * viewScale) * 0.5;
+        viewOffsetY = (rect.height - BASE_H * viewScale) * 0.5;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Web Audio 音效
       const audio = (() => {
-        let ctxAudio = null;
-        let muted = false;
-
-        function ensure() {
-          if (!ctxAudio) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) ctxAudio = new AC();
-          }
-          if (ctxAudio && ctxAudio.state === 'suspended') {
-            ctxAudio.resume().catch(() => {});
-          }
-        }
-
-        function tone(freq, endFreq, duration, type = 'sine', gainVal = 0.12) {
+        let ac = null, muted = false;
+        function tone(f1, f2, dur, type = 'sine', vol = 0.12) {
           if (muted) return;
-          ensure();
-          if (!ctxAudio) return;
-          const now = ctxAudio.currentTime;
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
-          gain.gain.setValueAtTime(gainVal, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(now);
-          osc.stop(now + duration);
-        }
-
-        return {
-          jump() { tone(240, 560, 0.14, 'triangle', 0.14); },
-          doubleJump() { tone(420, 860, 0.16, 'sine', 0.15); },
-          collect(isCoin) {
-            if (isCoin) {
-              tone(880, 1320, 0.11, 'sine', 0.12);
-            } else {
-              tone(520, 780, 0.13, 'triangle', 0.11);
-            }
-          },
-          dash() { tone(180, 920, 0.35, 'sawtooth', 0.1); },
-          hit() { tone(170, 55, 0.28, 'sawtooth', 0.18); },
-          toggleMute() {
-            muted = !muted;
-            return muted;
+          if (!ac) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ac = new AC();
           }
+          if (!ac) return;
+          if (ac.state === 'suspended') ac.resume().catch(() => {});
+          const now = ac.currentTime;
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(f1, now);
+          o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+          g.gain.setValueAtTime(vol, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          o.connect(g); g.connect(ac.destination);
+          o.start(now); o.stop(now + dur);
+        }
+        return {
+          hop: () => tone(280, 620, 0.14, 'triangle', 0.13),
+          coin: () => tone(860, 1340, 0.11, 'sine', 0.12),
+          hit: () => tone(170, 52, 0.25, 'sawtooth', 0.16),
+          toggle: () => (muted = !muted)
         };
       })();
 
-      // 遊戲狀態
-      let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
-      bestText.textContent = bestScore;
+      let best = Number(localStorage.getItem(STORAGE_KEY) || 0);
+      bestText.textContent = best;
 
-      const state = {
-        mode: 'menu', // 'menu' | 'playing' | 'gameover'
-        score: 0,
-        distance: 0,
-        speed: 540,
-        nextMilestone: 500,
-        milestoneTimer: 0,
-        shakeTimer: 0,
-        shakeMag: 0,
-        dashEnergy: 0, // 0 ~ 100
-        dashTimer: 0,  // > 0 表示衝刺無敵中
-        timeOfDay: 0,  // 0 ~ 1 循環（白天 -> 夕陽 -> 暮色）
-        spawnObstacleIn: 1.2,
-        spawnPickupIn: 0.7,
-        bgScroll: 0
+      const game = { mode: 'map', phase: 'menu', score: 0, bannerTimer: 0 };
+
+      const mapState = {
+        currentNode: 4,
+        fromX: MAP_NODES[4].x, fromY: MAP_NODES[4].y,
+        toX: MAP_NODES[4].x, toY: MAP_NODES[4].y,
+        x: MAP_NODES[4].x, y: MAP_NODES[4].y,
+        hopT: 1, hopArc: 0, hp: 3,
+        targetNode: 2, targetType: 'coin',
+        stormNode: 3, stormTimer: 2.2, stormWarning: 1.1, stormActiveTimer: 0
       };
 
-      const roo = {
-        x: 210,
-        y: GROUND_Y,
-        vy: 0,
-        baseW: 72,
-        baseH: 94,
-        grounded: true,
-        jumpsUsed: 0,
-        maxJumps: 2,
-        coyoteTimer: 0,
-        jumpBufferTimer: 0,
-        ducking: false,
-        flipAngle: 0,
-        flipping: false,
-        scaleX: 1,
-        scaleY: 1,
-        runCycle: 0
+      const runner = {
+        x: 220, y: GROUND_Y, vy: 0, grounded: true, jumps: 0, duck: false,
+        speed: 540, spawnIn: 1.0, obstacles: [], dash: 0
       };
 
-      const obstacles = [];
-      const pickups = [];
-      const particles = [];
-      const clouds = Array.from({ length: 6 }, (_, i) => ({
-        x: i * 260 + Math.random() * 120,
-        y: 80 + Math.random() * 150,
-        scale: 0.65 + Math.random() * 0.7,
-        speed: 22 + Math.random() * 24
-      }));
-
-      function showMilestone(text) {
-        milestoneEl.textContent = text;
-        milestoneEl.classList.add('show');
-        state.milestoneTimer = 1.6;
+      function showBanner(msg) {
+        bannerEl.textContent = msg;
+        bannerEl.classList.add('show');
+        game.bannerTimer = 1.4;
       }
 
-      function spawnParticles(x, y, color, count, speed = 260) {
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const mag = (0.25 + Math.random() * 0.75) * speed;
-          particles.push({
-            x, y,
-            vx: Math.cos(angle) * mag,
-            vy: Math.sin(angle) * mag - 80,
-            size: 4 + Math.random() * 7,
-            color,
-            life: 0.35 + Math.random() * 0.45,
-            maxLife: 0.8
+      function buildControls() {
+        controlsBar.innerHTML = '';
+        if (game.mode === 'map') {
+          controlsBar.className = 'controls';
+          MAP_NODES.forEach((n, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'ctrl-btn';
+            btn.type = 'button';
+            btn.textContent = `${n.key}. ${n.short}`;
+            btn.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              btn.classList.add('active');
+              hopToNode(idx);
+            });
+            const clear = () => btn.classList.remove('active');
+            btn.addEventListener('pointerup', clear);
+            btn.addEventListener('pointercancel', clear);
+            btn.addEventListener('pointerleave', clear);
+            controlsBar.appendChild(btn);
           });
+        } else {
+          controlsBar.className = 'controls runner-mode';
+          const duckBtn = document.createElement('button');
+          duckBtn.className = 'ctrl-btn';
+          duckBtn.type = 'button';
+          duckBtn.textContent = '⬇ 按住蹲下';
+          duckBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            duckBtn.classList.add('active');
+            runner.duck = true;
+          });
+          const releaseDuck = () => {
+            duckBtn.classList.remove('active');
+            runner.duck = false;
+          };
+          duckBtn.addEventListener('pointerup', releaseDuck);
+          duckBtn.addEventListener('pointercancel', releaseDuck);
+          duckBtn.addEventListener('pointerleave', releaseDuck);
+
+          const jumpBtn = document.createElement('button');
+          jumpBtn.className = 'ctrl-btn runner-jump';
+          jumpBtn.type = 'button';
+          jumpBtn.textContent = '⬆ 跳躍 / 二段跳';
+          jumpBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            jumpBtn.classList.add('active');
+            runnerJump();
+          });
+          const releaseJump = () => jumpBtn.classList.remove('active');
+          jumpBtn.addEventListener('pointerup', releaseJump);
+          jumpBtn.addEventListener('pointercancel', releaseJump);
+          jumpBtn.addEventListener('pointerleave', releaseJump);
+
+          controlsBar.append(duckBtn, jumpBtn);
         }
       }
 
-      function resetGame() {
-        state.mode = 'playing';
-        state.score = 0;
-        state.distance = 0;
-        state.speed = 540;
-        state.nextMilestone = 500;
-        state.milestoneTimer = 0;
-        state.shakeTimer = 0;
-        state.dashEnergy = 0;
-        state.dashTimer = 0;
-        state.timeOfDay = 0;
-        state.spawnObstacleIn = 1.1;
-        state.spawnPickupIn = 0.5;
-        state.bgScroll = 0;
+      function pickNextTarget() {
+        const choices = MAP_NODES.map((_, i) => i).filter(i => i !== mapState.currentNode);
+        mapState.targetNode = choices[Math.floor(Math.random() * choices.length)];
+        mapState.targetType = Math.random() < 0.55 ? 'coin' : 'leaf';
+      }
 
-        roo.y = GROUND_Y;
-        roo.vy = 0;
-        roo.grounded = true;
-        roo.jumpsUsed = 0;
-        roo.coyoteTimer = 0;
-        roo.jumpBufferTimer = 0;
-        roo.ducking = false;
-        roo.flipAngle = 0;
-        roo.flipping = false;
-        roo.scaleX = 1;
-        roo.scaleY = 1;
+      function pickNextStorm() {
+        const choices = MAP_NODES.map((_, i) => i).filter(i => i !== mapState.targetNode);
+        mapState.stormNode = choices[Math.floor(Math.random() * choices.length)];
+        mapState.stormTimer = Math.max(1.2, 2.2 - game.score * 0.0012);
+        mapState.stormWarning = mapState.stormTimer * 0.55;
+        mapState.stormActiveTimer = 0;
+      }
 
-        obstacles.length = 0;
-        pickups.length = 0;
-        particles.length = 0;
+      function hopToNode(idx) {
+        if (game.mode !== 'map' || game.phase !== 'playing') return;
+        const node = MAP_NODES[idx];
+        mapState.currentNode = idx;
+        mapState.fromX = mapState.x;
+        mapState.fromY = mapState.y;
+        mapState.toX = node.x;
+        mapState.toY = node.y;
+        mapState.hopT = 0;
+        audio.hop();
+      }
 
-        endStats.style.display = 'none';
+      function runnerJump() {
+        if (game.mode !== 'runner' || game.phase !== 'playing') return;
+        if (runner.grounded || runner.jumps < 2) {
+          runner.vy = runner.grounded ? -820 : -740;
+          runner.grounded = false;
+          runner.jumps += 1;
+          audio.hop();
+        }
+      }
+
+      function startGame() {
+        game.phase = 'playing';
+        game.score = 0;
         overlay.classList.add('hidden');
+        if (game.mode === 'map') {
+          mapState.hp = 3;
+          mapState.currentNode = 4;
+          mapState.x = mapState.fromX = mapState.toX = MAP_NODES[4].x;
+          mapState.y = mapState.fromY = mapState.toY = MAP_NODES[4].y;
+          mapState.hopT = 1;
+          pickNextTarget();
+          pickNextStorm();
+          showBanner('點地圖或下方按鈕跳向發光點！');
+        } else {
+          runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true; runner.jumps = 0;
+          runner.speed = 540; runner.obstacles = []; runner.spawnIn = 1.0; runner.dash = 0;
+          showBanner('橫向跑酷開始！');
+        }
         updateHud();
       }
 
-      function triggerJump() {
-        if (state.mode === 'menu') {
-          resetGame();
-          return;
+      function gameOver(msg) {
+        game.phase = 'gameover';
+        const finalScore = Math.floor(game.score);
+        if (finalScore > best) {
+          best = finalScore;
+          localStorage.setItem(STORAGE_KEY, String(best));
         }
-        if (state.mode === 'gameover') return;
-        roo.jumpBufferTimer = 0.14;
-      }
-
-      function executeJump() {
-        const canGroundJump = roo.grounded || roo.coyoteTimer > 0;
-        if (canGroundJump) {
-          roo.vy = -820;
-          roo.grounded = false;
-          roo.coyoteTimer = 0;
-          roo.jumpBufferTimer = 0;
-          roo.jumpsUsed = 1;
-          roo.flipping = false;
-          roo.flipAngle = 0;
-          roo.scaleX = 0.8;
-          roo.scaleY = 1.26;
-          spawnParticles(roo.x, GROUND_Y, '#d97706', 8, 180);
-          audio.jump();
-        } else if (roo.jumpsUsed < roo.maxJumps) {
-          roo.vy = -740;
-          roo.jumpBufferTimer = 0;
-          roo.jumpsUsed = 2;
-          roo.flipping = true;
-          roo.flipAngle = 0;
-          roo.scaleX = 0.86;
-          roo.scaleY = 1.18;
-          spawnParticles(roo.x, roo.y - 45, '#fde68a', 12, 220);
-          audio.doubleJump();
-        }
-      }
-
-      function setDucking(active) {
-        if (state.mode !== 'playing') return;
-        roo.ducking = active;
-      }
-
-      function spawnObstacle() {
-        const roll = Math.random();
-        const speedFactor = state.speed / 540;
-
-        if (roll < 0.30) {
-          // 白蟻丘
-          const h = 76 + Math.random() * 34;
-          obstacles.push({
-            type: 'termite',
-            x: W + 60,
-            y: GROUND_Y,
-            w: 58,
-            h,
-            passed: false
-          });
-        } else if (roll < 0.56) {
-          // 滾動巨石
-          const r = 28 + Math.random() * 12;
-          obstacles.push({
-            type: 'boulder',
-            x: W + 60,
-            y: GROUND_Y - r,
-            r,
-            w: r * 2,
-            h: r * 2,
-            rot: 0,
-            passed: false
-          });
-        } else if (roll < 0.80) {
-          // 刺灌木/仙人掌
-          obstacles.push({
-            type: 'shrub',
-            x: W + 60,
-            y: GROUND_Y,
-            w: 68,
-            h: 62,
-            passed: false
-          });
-        } else {
-          // 低空回力鏢（可蹲下或跳過）
-          const low = Math.random() < 0.65;
-          obstacles.push({
-            type: 'boomerang',
-            x: W + 70,
-            y: low ? GROUND_Y - 56 : GROUND_Y - 125,
-            w: 66,
-            h: 30,
-            rot: 0,
-            passed: false
-          });
-        }
-
-        const baseInterval = Math.max(0.72, 1.55 - (speedFactor - 1) * 0.48);
-        state.spawnObstacleIn = baseInterval * (0.82 + Math.random() * 0.55);
-      }
-
-      function spawnPickup() {
-        const isCoin = Math.random() < 0.42;
-        const heightOffset = [45, 115, 195][Math.floor(Math.random() * 3)];
-        pickups.push({
-          type: isCoin ? 'coin' : 'leaf',
-          x: W + 50,
-          y: GROUND_Y - heightOffset,
-          r: isCoin ? 20 : 22,
-          phase: Math.random() * Math.PI * 2
-        });
-        state.spawnPickupIn = 0.45 + Math.random() * 0.75;
-      }
-
-      function rectOverlap(a, b) {
-        return (
-          a.x < b.x + b.w &&
-          a.x + a.w > b.x &&
-          a.y < b.y + b.h &&
-          a.y + a.h > b.y
-        );
-      }
-
-      function gameOver() {
-        state.mode = 'gameover';
-        state.shakeTimer = 0.35;
-        state.shakeMag = 16;
-        spawnParticles(roo.x, roo.y - 45, '#ef4444', 24, 380);
-        audio.hit();
-
-        const finalScore = Math.floor(state.score);
-        if (finalScore > bestScore) {
-          bestScore = finalScore;
-          localStorage.setItem(STORAGE_KEY, String(bestScore));
-        }
-
-        finalScoreEl.textContent = finalScore;
-        finalBestEl.textContent = bestScore;
-        bestText.textContent = bestScore;
-        panelTitle.textContent = '跳累了！再來一局';
-        panelDesc.textContent = '抓準二段跳與蹲下時機，累積澳幣衝刺突破紀錄！';
-        endStats.style.display = 'grid';
-        startBtn.textContent = '再跳一次 (R)';
+        bestText.textContent = best;
+        panelTitle.textContent = '本局結束！';
+        panelDesc.textContent = `${msg} 本局分數：${finalScore}｜最高分：${best}`;
+        startBtn.textContent = '再玩一次';
         overlay.classList.remove('hidden');
       }
 
-      function updateHud() {
-        scoreText.textContent = Math.floor(state.score);
-        const pct = state.dashTimer > 0
-          ? Math.ceil((state.dashTimer / 4.2) * 100)
-          : Math.floor(state.dashEnergy);
-        dashFill.style.width = `${pct}%`;
-        dashStatus.textContent = state.dashTimer > 0 ? '衝刺中!' : `${pct}%`;
-      }
-
-      function update(dt) {
-        // 雲朵永遠緩慢移動
-        for (const c of clouds) {
-          c.x -= c.speed * dt;
-          if (c.x < -180) c.x = W + 140;
-        }
-
-        // 粒子更新
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.life -= dt;
-          p.vy += 680 * dt;
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          if (p.life <= 0) particles.splice(i, 1);
-        }
-
-        if (state.milestoneTimer > 0) {
-          state.milestoneTimer -= dt;
-          if (state.milestoneTimer <= 0) milestoneEl.classList.remove('show');
-        }
-
-        if (state.shakeTimer > 0) {
-          state.shakeTimer = Math.max(0, state.shakeTimer - dt);
-        }
-
-        if (state.mode !== 'playing') return;
-
-        // 衝刺狀態
-        const isDashing = state.dashTimer > 0;
-        if (isDashing) {
-          state.dashTimer = Math.max(0, state.dashTimer - dt);
-          if (Math.random() < 0.7) {
-            spawnParticles(roo.x - 26, roo.y - 48, '#fbbf24', 1, 140);
-          }
-        }
-
-        // 速度與晝夜推進
-        const targetSpeed = 540 + Math.min(620, state.score * 0.24);
-        const effectiveSpeed = (isDashing ? targetSpeed * 1.55 : targetSpeed);
-        state.speed += (effectiveSpeed - state.speed) * Math.min(1, dt * 4);
-
-        const gained = state.speed * dt * 0.055 * (isDashing ? 1.5 : 1);
-        state.score += gained;
-        state.bgScroll += state.speed * dt;
-        state.timeOfDay = (state.timeOfDay + dt * 0.014) % 1;
-
-        if (state.score >= state.nextMilestone) {
-          showMilestone(`里程碑 ${state.nextMilestone} 分！`);
-          state.nextMilestone += 500;
-        }
-
-        // 袋鼠物理
-        if (roo.grounded) {
-          roo.coyoteTimer = 0.09;
-        } else {
-          roo.coyoteTimer = Math.max(0, roo.coyoteTimer - dt);
-        }
-
-        if (roo.jumpBufferTimer > 0) {
-          roo.jumpBufferTimer = Math.max(0, roo.jumpBufferTimer - dt);
-          executeJump();
-        }
-
-        const gravity = roo.ducking && !roo.grounded ? 3100 : 2250;
-        roo.vy += gravity * dt;
-        roo.y += roo.vy * dt;
-
-        if (roo.y >= GROUND_Y) {
-          if (!roo.grounded && roo.vy > 260) {
-            roo.scaleX = 1.24;
-            roo.scaleY = 0.76;
-            spawnParticles(roo.x, GROUND_Y, '#c26d3a', 6, 150);
-          }
-          roo.y = GROUND_Y;
-          roo.vy = 0;
-          roo.grounded = true;
-          roo.jumpsUsed = 0;
-          roo.flipping = false;
-          roo.flipAngle = 0;
-        }
-
-        if (roo.flipping) {
-          roo.flipAngle += dt * 13.5;
-          if (roo.flipAngle >= Math.PI * 2) {
-            roo.flipAngle = 0;
-            roo.flipping = false;
-          }
-        }
-
-        //  squash & stretch 回彈
-        roo.scaleX += (1 - roo.scaleX) * Math.min(1, dt * 14);
-        roo.scaleY += (1 - roo.scaleY) * Math.min(1, dt * 14);
-        roo.runCycle += dt * (state.speed * 0.025);
-
-        // 生成障礙物與獎勵
-        state.spawnObstacleIn -= dt;
-        if (state.spawnObstacleIn <= 0) spawnObstacle();
-
-        state.spawnPickupIn -= dt;
-        if (state.spawnPickupIn <= 0) spawnPickup();
-
-        // 袋鼠碰撞箱（略微寬容）
-        const duckFactor = roo.ducking && roo.grounded ? 0.56 : 1;
-        const rooBox = {
-          x: roo.x - 24,
-          y: roo.y - roo.baseH * duckFactor + 8,
-          w: 48,
-          h: roo.baseH * duckFactor - 12
-        };
-
-        // 障礙物更新與碰撞
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-          const ob = obstacles[i];
-          const moveMult = ob.type === 'boomerang' ? 1.22 : 1;
-          ob.x -= state.speed * moveMult * dt;
-          if (ob.type === 'boulder') ob.rot += (state.speed * dt) / ob.r;
-          if (ob.type === 'boomerang') ob.rot += dt * 18;
-
-          let hitBox;
-          if (ob.type === 'termite') {
-            hitBox = { x: ob.x - ob.w * 0.35, y: ob.y - ob.h * 0.85, w: ob.w * 0.7, h: ob.h * 0.85 };
-          } else if (ob.type === 'boulder') {
-            hitBox = { x: ob.x - ob.r * 0.75, y: ob.y - ob.r * 0.75, w: ob.r * 1.5, h: ob.r * 1.5 };
-          } else if (ob.type === 'shrub') {
-            hitBox = { x: ob.x - ob.w * 0.36, y: ob.y - ob.h * 0.78, w: ob.w * 0.72, h: ob.h * 0.78 };
-          } else {
-            hitBox = { x: ob.x - ob.w * 0.4, y: ob.y - ob.h * 0.4, w: ob.w * 0.8, h: ob.h * 0.8 };
-          }
-
-          if (rectOverlap(rooBox, hitBox)) {
-            if (isDashing) {
-              // 衝刺撞碎障礙物加分
-              spawnParticles(ob.x, ob.y - 25, '#fbbf24', 14, 300);
-              state.score += 35;
-              obstacles.splice(i, 1);
-              continue;
-            } else {
-              gameOver();
-              return;
-            }
-          }
-
-          if (ob.x < -140) obstacles.splice(i, 1);
-        }
-
-        // 獎勵更新與收集
-        for (let i = pickups.length - 1; i >= 0; i--) {
-          const pk = pickups[i];
-          pk.x -= state.speed * dt;
-          pk.phase += dt * 5;
-          const py = pk.y + Math.sin(pk.phase) * 8;
-
-          const dx = roo.x - pk.x;
-          const dy = (roo.y - 45) - py;
-          if (dx * dx + dy * dy < (pk.r + 42) ** 2) {
-            const isCoin = pk.type === 'coin';
-            state.score += isCoin ? 50 : 25;
-            if (!isDashing) {
-              state.dashEnergy = Math.min(100, state.dashEnergy + (isCoin ? 26 : 16));
-              if (state.dashEnergy >= 100) {
-                state.dashEnergy = 0;
-                state.dashTimer = 4.2;
-                showMilestone('澳幣衝刺發動！無敵狂飆！');
-                audio.dash();
-              }
-            }
-            spawnParticles(pk.x, py, isCoin ? '#facc15' : '#34d399', 10, 210);
-            audio.collect(isCoin);
-            pickups.splice(i, 1);
-            continue;
-          }
-
-          if (pk.x < -100) pickups.splice(i, 1);
-        }
-
+      function switchMode(newMode) {
+        game.mode = newMode;
+        tabMap.classList.toggle('active', newMode === 'map');
+        tabRunner.classList.toggle('active', newMode === 'runner');
+        buildControls();
+        game.phase = 'menu';
+        panelTitle.textContent = newMode === 'map' ? '澳洲 5 城地圖跳' : '澳洲橫向跑酷';
+        panelDesc.textContent = newMode === 'map'
+          ? '直接點地圖上的 5 個城市圓點（或按底部按鈕），帶袋鼠收集金幣與尤加利葉，避開紅色沙塵暴！'
+          : '點畫布或右下角跳躍（支援二段跳），按住左下角蹲下閃避。';
+        startBtn.textContent = '開始遊戲';
+        overlay.classList.remove('hidden');
         updateHud();
       }
 
-      function lerpColor(a, b, t) {
-        return a.map((v, i) => Math.round(v + (b[i] - v) * t));
+      function updateHud() {
+        scoreText.textContent = Math.floor(game.score);
+        extraStat.textContent = game.mode === 'map'
+          ? ('❤️'.repeat(Math.max(0, mapState.hp)) || '💔')
+          : `衝刺 ${Math.floor(runner.dash)}%`;
       }
 
-      function drawBackground() {
-        // 動態晝夜漸層
-        const wave = (Math.sin(state.timeOfDay * Math.PI * 2) + 1) * 0.5;
-        const topCol = lerpColor([43, 108, 176], [194, 65, 12], wave);
-        const midCol = lerpColor([125, 211, 252], [251, 146, 60], wave);
-        const botCol = lerpColor([254, 243, 199], [253, 224, 71], wave);
-
-        const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        sky.addColorStop(0, `rgb(${topCol.join(',')})`);
-        sky.addColorStop(0.62, `rgb(${midCol.join(',')})`);
-        sky.addColorStop(1, `rgb(${botCol.join(',')})`);
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, GROUND_Y);
-
-        // 太陽
-        const sunY = 140 + wave * 240;
-        ctx.save();
-        ctx.fillStyle = 'rgba(255, 251, 235, 0.85)';
-        ctx.beginPath();
-        ctx.arc(980, sunY, 56, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // 雲朵
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-        for (const c of clouds) {
-          ctx.save();
-          ctx.translate(c.x, c.y);
-          ctx.scale(c.scale, c.scale);
-          ctx.beginPath();
-          ctx.arc(0, 0, 32, 0, Math.PI * 2);
-          ctx.arc(30, -8, 38, 0, Math.PI * 2);
-          ctx.arc(64, 2, 28, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+      function update(dt) {
+        if (game.bannerTimer > 0) {
+          game.bannerTimer -= dt;
+          if (game.bannerTimer <= 0) bannerEl.classList.remove('show');
         }
+        if (game.phase !== 'playing') return;
 
-        // 遠山剪影
-        ctx.fillStyle = 'rgba(124, 45, 18, 0.35)';
-        ctx.beginPath();
-        ctx.moveTo(0, GROUND_Y);
-        const mShift = (state.bgScroll * 0.12) % 320;
-        for (let x = -320; x <= W + 320; x += 160) {
-          ctx.lineTo(x - mShift, GROUND_Y - 110 - ((Math.abs(x) % 320) === 0 ? 45 : 0));
-          ctx.lineTo(x + 80 - mShift, GROUND_Y - 65);
-        }
-        ctx.lineTo(W, GROUND_Y);
-        ctx.closePath();
-        ctx.fill();
-
-        // 尤加利樹剪影層
-        const tShift = (state.bgScroll * 0.34) % 240;
-        for (let x = -240; x <= W + 240; x += 240) {
-          const tx = x - tShift;
-          ctx.fillStyle = 'rgba(92, 42, 22, 0.5)';
-          ctx.fillRect(tx - 6, GROUND_Y - 125, 12, 125);
-          ctx.fillStyle = 'rgba(39, 88, 69, 0.62)';
-          ctx.beginPath();
-          ctx.ellipse(tx, GROUND_Y - 135, 38, 18, -0.25, 0, Math.PI * 2);
-          ctx.ellipse(tx + 22, GROUND_Y - 115, 28, 13, 0.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 紅土荒漠地面
-        const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
-        groundGrad.addColorStop(0, '#c25934');
-        groundGrad.addColorStop(0.28, '#9a3412');
-        groundGrad.addColorStop(1, '#431407');
-        ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-
-        // 地面移動石礫線條
-        ctx.fillStyle = 'rgba(254, 215, 170, 0.25)';
-        const gShift = state.bgScroll % 120;
-        for (let x = -120; x < W + 120; x += 120) {
-          ctx.fillRect(x - gShift, GROUND_Y + 18, 44, 5);
-          ctx.fillRect(x + 56 - gShift, GROUND_Y + 52, 24, 4);
-        }
-      }
-
-      function drawRoo() {
-        const ducking = roo.ducking && roo.grounded;
-        ctx.save();
-        ctx.translate(roo.x, roo.y);
-
-        // 衝刺光環
-        if (state.dashTimer > 0) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.ellipse(0, -45, 58, 48, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        if (roo.flipping) {
-          ctx.translate(0, -46);
-          ctx.rotate(roo.flipAngle);
-          ctx.translate(0, 46);
-        }
-
-        ctx.scale(roo.scaleX, roo.scaleY * (ducking ? 0.62 : 1));
-
-        const legSwing = roo.grounded ? Math.sin(roo.runCycle) * 14 : 18;
-        const earSwing = Math.sin(roo.runCycle * 0.8 + 1) * 0.18;
-
-        // 尾巴
-        ctx.strokeStyle = '#9a4e26';
-        ctx.lineWidth = 14;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-22, -32);
-        ctx.quadraticCurveTo(-68, -24, -84, -56);
-        ctx.stroke();
-
-        // 後腿
-        ctx.fillStyle = '#8b4520';
-        ctx.beginPath();
-        ctx.ellipse(-6 + legSwing * 0.5, -14, 22, 12, -0.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 身體
-        ctx.fillStyle = '#b45d2d';
-        ctx.beginPath();
-        ctx.ellipse(0, -48, 28, 40, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 淺色肚皮
-        ctx.fillStyle = '#f3cfa4';
-        ctx.beginPath();
-        ctx.ellipse(11, -44, 15, 25, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 前腿
-        ctx.fillStyle = '#c26b38';
-        ctx.beginPath();
-        ctx.ellipse(10 - legSwing * 0.5, -14, 20, 11, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 頭部
-        ctx.save();
-        ctx.translate(20, -84);
-        ctx.fillStyle = '#b45d2d';
-        ctx.beginPath();
-        ctx.ellipse(6, 0, 22, 17, 0.12, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 耳朵
-        ctx.save();
-        ctx.translate(-4, -14);
-        ctx.rotate(-0.25 + earSwing);
-        ctx.fillStyle = '#9a4e26';
-        ctx.beginPath();
-        ctx.ellipse(0, -16, 7, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // 眼睛
-        ctx.fillStyle = '#1c1917';
-        ctx.beginPath();
-        ctx.arc(14, -3, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(15.3, -4.5, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      function drawObstacles() {
-        for (const ob of obstacles) {
-          ctx.save();
-          if (ob.type === 'termite') {
-            ctx.translate(ob.x, ob.y);
-            ctx.fillStyle = '#7c2d12';
-            ctx.beginPath();
-            ctx.moveTo(-ob.w * 0.55, 0);
-            ctx.quadraticCurveTo(-ob.w * 0.25, -ob.h, 0, -ob.h);
-            ctx.quadraticCurveTo(ob.w * 0.25, -ob.h, ob.w * 0.55, 0);
-            ctx.closePath();
-            ctx.fill();
-          } else if (ob.type === 'boulder') {
-            ctx.translate(ob.x, ob.y);
-            ctx.rotate(ob.rot);
-            ctx.fillStyle = '#57534e';
-            ctx.beginPath();
-            for (let i = 0; i < 7; i++) {
-              const a = (i / 7) * Math.PI * 2;
-              const rad = ob.r * (0.85 + (i % 2) * 0.2);
-              if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-              else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        if (game.mode === 'map') {
+          if (mapState.hopT < 1) {
+            mapState.hopT = Math.min(1, mapState.hopT + dt * 3.5);
+            const t = mapState.hopT;
+            mapState.x = mapState.fromX + (mapState.toX - mapState.fromX) * t;
+            mapState.y = mapState.fromY + (mapState.toY - mapState.fromY) * t;
+            mapState.hopArc = Math.sin(t * Math.PI) * 78;
+          } else {
+            mapState.hopArc = 0;
+            if (mapState.currentNode === mapState.targetNode) {
+              game.score += mapState.targetType === 'coin' ? 100 : 75;
+              audio.coin();
+              pickNextTarget();
             }
-            ctx.closePath();
-            ctx.fill();
-          } else if (ob.type === 'shrub') {
-            ctx.translate(ob.x, ob.y);
-            ctx.fillStyle = '#166534';
-            ctx.beginPath();
-            ctx.arc(-16, -22, 20, 0, Math.PI * 2);
-            ctx.arc(16, -20, 18, 0, Math.PI * 2);
-            ctx.arc(0, -34, 24, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            // 回力鏢
-            ctx.translate(ob.x, ob.y);
-            ctx.rotate(ob.rot);
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 10;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-26, -8);
-            ctx.quadraticCurveTo(0, 16, 26, -8);
-            ctx.stroke();
           }
-          ctx.restore();
+
+          if (mapState.stormActiveTimer > 0) {
+            mapState.stormActiveTimer -= dt;
+            if (mapState.currentNode === mapState.stormNode && mapState.hopT >= 0.85) {
+              mapState.hp -= 1;
+              mapState.stormActiveTimer = 0;
+              audio.hit();
+              showBanner('被沙塵暴打中！扣 1 血');
+              if (mapState.hp <= 0) { gameOver('血量歸零！'); return; }
+              pickNextStorm();
+            }
+          } else {
+            mapState.stormTimer -= dt;
+            if (mapState.stormTimer <= 0) mapState.stormActiveTimer = 0.55;
+          }
+          updateHud();
+        } else {
+          runner.speed = 540 + Math.min(560, game.score * 0.22);
+          game.score += runner.speed * dt * 0.05;
+          runner.vy += (runner.duck && !runner.grounded ? 3100 : 2250) * dt;
+          runner.y += runner.vy * dt;
+          if (runner.y >= GROUND_Y) {
+            runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true; runner.jumps = 0;
+          }
+          runner.spawnIn -= dt;
+          if (runner.spawnIn <= 0) {
+            const air = Math.random() < 0.25;
+            runner.obstacles.push({ x: BASE_W + 60, y: air ? GROUND_Y - 62 : GROUND_Y, w: 58, h: 68, air });
+            runner.spawnIn = Math.max(0.75, 1.45 - game.score * 0.0005);
+          }
+          const rh = runner.duck && runner.grounded ? 52 : 92;
+          for (let i = runner.obstacles.length - 1; i >= 0; i--) {
+            const ob = runner.obstacles[i];
+            ob.x -= runner.speed * (ob.air ? 1.2 : 1) * dt;
+            const hit =
+              runner.x + 22 > ob.x - ob.w * 0.38 &&
+              runner.x - 22 < ob.x + ob.w * 0.38 &&
+              runner.y > ob.y - ob.h * 0.85 &&
+              runner.y - rh < ob.y;
+            if (hit) { audio.hit(); gameOver('撞到障礙物！'); return; }
+            if (ob.x < -100) runner.obstacles.splice(i, 1);
+          }
+          updateHud();
         }
       }
 
-      function drawPickups() {
-        for (const pk of pickups) {
-          const py = pk.y + Math.sin(pk.phase) * 8;
-          ctx.save();
-          ctx.translate(pk.x, py);
-          if (pk.type === 'coin') {
-            ctx.fillStyle = '#facc15';
+      function drawAustraliaMap() {
+        const sea = ctx.createLinearGradient(0, 0, 0, BASE_H);
+        sea.addColorStop(0, '#0f2942');
+        sea.addColorStop(1, '#091624');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, 0, BASE_W, BASE_H);
+
+        ctx.fillStyle = '#9c5a34';
+        ctx.strokeStyle = '#e7b68a';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(280, 390); ctx.lineTo(310, 230); ctx.lineTo(430, 145);
+        ctx.lineTo(540, 165); ctx.lineTo(620, 118); ctx.lineTo(680, 185);
+        ctx.lineTo(790, 200); ctx.lineTo(895, 330); ctx.lineTo(920, 470);
+        ctx.lineTo(820, 560); ctx.lineTo(720, 525); ctx.lineTo(645, 550);
+        ctx.lineTo(530, 515); ctx.lineTo(340, 510);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(775, 595, 68, 56, 12);
+        ctx.fill(); ctx.stroke();
+
+        MAP_NODES.forEach((n, idx) => {
+          const isTarget = idx === mapState.targetNode;
+          const isStorm = idx === mapState.stormNode;
+
+          if (isStorm) {
+            const danger = mapState.stormActiveTimer > 0 || mapState.stormTimer <= mapState.stormWarning;
+            ctx.fillStyle = mapState.stormActiveTimer > 0
+              ? 'rgba(239, 68, 68, 0.56)'
+              : danger ? 'rgba(249, 115, 22, 0.36)' : 'rgba(239, 68, 68, 0.16)';
             ctx.beginPath();
-            ctx.arc(0, 0, pk.r, 0, Math.PI * 2);
+            ctx.arc(n.x, n.y, 64, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 3;
-            ctx.stroke();
-            ctx.fillStyle = '#92400e';
-            ctx.font = '900 18px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('$', 0, 1);
-          } else {
-            // 尤加利葉
-            ctx.rotate(-0.35);
-            ctx.fillStyle = '#10b981';
+          }
+
+          if (isTarget) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 5;
             ctx.beginPath();
-            ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#a7f3d0';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(-16, 0);
-            ctx.lineTo(16, 0);
+            ctx.arc(n.x, n.y, 44 + Math.sin(performance.now() * 0.008) * 6, 0, Math.PI * 2);
             ctx.stroke();
           }
-          ctx.restore();
-        }
-      }
 
-      function drawParticles() {
-        for (const p of particles) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.color;
+          ctx.fillStyle = isTarget ? '#facc15' : '#fffbeb';
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
+
+          ctx.fillStyle = '#1f2937';
+          ctx.font = '900 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.key, n.x, n.y + 1);
+
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = '700 18px "Noto Sans TC", sans-serif';
+          ctx.fillText(n.name, n.x, n.y + 44);
+        });
+
+        const rx = mapState.x;
+        const ry = mapState.y - mapState.hopArc;
+        ctx.fillStyle = '#b45d2d';
+        ctx.beginPath();
+        ctx.ellipse(rx, ry - 18, 22, 28, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(rx + 8, ry - 44, 15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawRunner() {
+        const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        sky.addColorStop(0, '#1d4ed8');
+        sky.addColorStop(1, '#fdba74');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, BASE_W, GROUND_Y);
+
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(0, GROUND_Y, BASE_W, BASE_H - GROUND_Y);
+
+        const h = runner.duck && runner.grounded ? 52 : 92;
+        ctx.fillStyle = '#b45d2d';
+        ctx.beginPath();
+        ctx.ellipse(runner.x, runner.y - h * 0.5, 28, h * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (const ob of runner.obstacles) {
+          ctx.fillStyle = ob.air ? '#f59e0b' : '#451a03';
+          ctx.fillRect(ob.x - ob.w * 0.5, ob.y - ob.h, ob.w, ob.h);
         }
       }
 
       function render() {
+        const rect = stageWrap.getBoundingClientRect();
+        ctx.fillStyle = '#091624';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
         ctx.save();
-        if (state.shakeTimer > 0) {
-          const dx = (Math.random() - 0.5) * state.shakeMag;
-          const dy = (Math.random() - 0.5) * state.shakeMag;
-          ctx.translate(dx, dy);
-        }
-        drawBackground();
-        drawPickups();
-        drawObstacles();
-        drawRoo();
-        drawParticles();
+        ctx.translate(viewOffsetX, viewOffsetY);
+        ctx.scale(viewScale, viewScale);
+        if (game.mode === 'map') drawAustraliaMap();
+        else drawRunner();
         ctx.restore();
       }
 
-      // 主迴圈（delta-time 上限防快轉）
-      let lastTime = performance.now();
+      let last = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
         update(dt);
         render();
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
 
-      // 輸入控制
+      canvas.addEventListener('pointerdown', (e) => {
+        if (game.phase !== 'playing') return;
+        const rect = canvas.getBoundingClientRect();
+        const bx = (e.clientX - rect.left - viewOffsetX) / viewScale;
+        const by = (e.clientY - rect.top - viewOffsetY) / viewScale;
+
+        if (game.mode === 'map') {
+          let bestIdx = -1, bestDist = 115;
+          MAP_NODES.forEach((n, idx) => {
+            const d = Math.hypot(bx - n.x, by - n.y);
+            if (d < bestDist) { bestDist = d; bestIdx = idx; }
+          });
+          if (bestIdx !== -1) hopToNode(bestIdx);
+        } else {
+          runnerJump();
+        }
+      });
+
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-          e.preventDefault();
-          if (!e.repeat) triggerJump();
-        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-          e.preventDefault();
-          setDucking(true);
-        } else if (e.code === 'KeyR') {
-          resetGame();
+        if (e.code === 'KeyR') startGame();
+        if (game.mode === 'map') {
+          const idx = ['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);
+          if (idx !== -1) hopToNode(idx);
+        } else {
+          if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) runnerJump(); }
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') runner.duck = true;
         }
       });
-
       window.addEventListener('keyup', (e) => {
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-          setDucking(false);
-        }
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') runner.duck = false;
       });
 
-      canvas.addEventListener('pointerdown', () => {
-        if (state.mode === 'playing') triggerJump();
-      });
-
-      startBtn.addEventListener('click', resetGame);
-
+      tabMap.addEventListener('click', () => switchMode('map'));
+      tabRunner.addEventListener('click', () => switchMode('runner'));
+      startBtn.addEventListener('click', startGame);
       muteBtn.addEventListener('click', () => {
-        const muted = audio.toggleMute();
-        muteBtn.textContent = muted ? '🔇 已靜音' : '🔊 音效開';
+        const m = audio.toggle();
+        muteBtn.textContent = m ? '🔇 靜音' : '🔊 音效';
       });
 
-      jumpBtn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        jumpBtn.classList.add('active');
-        triggerJump();
-      });
-      const releaseJump = () => jumpBtn.classList.remove('active');
-      jumpBtn.addEventListener('pointerup', releaseJump);
-      jumpBtn.addEventListener('pointerleave', releaseJump);
-      jumpBtn.addEventListener('pointercancel', releaseJump);
-
-      duckBtn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        duckBtn.classList.add('active');
-        setDucking(true);
-      });
-      const releaseDuck = () => {
-        duckBtn.classList.remove('active');
-        setDucking(false);
-      };
-      duckBtn.addEventListener('pointerup', releaseDuck);
-      duckBtn.addEventListener('pointerleave', releaseDuck);
-      duckBtn.addEventListener('pointercancel', releaseDuck);
+      buildControls();
     })();
   </script>
 </body>
