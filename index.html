@@ -156,7 +156,6 @@
       transform: translateY(0);
     }
 
-    /* 城市資訊卡（點地圖城市後跳出） */
     .city-sheet {
       position: absolute;
       left: 12px;
@@ -208,7 +207,6 @@
       font-weight: 900;
     }
 
-    /* 關卡結算遮罩 */
     .overlay {
       position: absolute;
       inset: 0;
@@ -260,7 +258,6 @@
       font-size: 15px;
     }
 
-    /* 底部操作列 */
     .controls {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -320,20 +317,18 @@
         <div class="banner" id="banner">提示</div>
       </div>
 
-      <!-- 點地圖城市後跳出的「進入城市」卡片 -->
       <div class="city-sheet" id="citySheet">
         <div class="city-sheet-head">
           <h2 id="sheetTitle">雪梨 Sydney</h2>
           <span class="pill" id="sheetBest">最高 0</span>
         </div>
-        <div class="city-meta" id="sheetDesc">海港城市節奏，注意海鷗回力鏢與海岸岩石。</div>
+        <div class="city-meta" id="sheetDesc">海港城市節奏，注意回力鏢與障礙物。</div>
         <div class="city-sheet-actions">
           <button class="btn" id="closeSheetBtn" type="button">再看看</button>
           <button class="btn primary" id="enterCityBtn" type="button">進入城市 →</button>
         </div>
       </div>
 
-      <!-- 關卡結算 -->
       <div class="overlay hidden" id="overlay">
         <div class="panel">
           <h1 id="overTitle">挑戰結束！</h1>
@@ -381,29 +376,28 @@
       const retryBtn = document.getElementById('retryBtn');
       const controlsBar = document.getElementById('controlsBar');
 
-      // 5 個地圖城市設定（可依你貼的截圖微調 x, y）
       const CITIES = [
         {
           id: 'perth', key: '1', short: '珀斯', name: '珀斯 Perth',
-          x: 358, y: 454, baseSpeed: 520,
+          x: 345, y: 455, baseSpeed: 520,
           desc: '西岸夕陽節奏中等，注意白蟻丘與低空回力鏢。',
           skyTop: '#7c2d12', skyBot: '#fb923c', groundTop: '#b45309', groundBot: '#451a03', hill: '#5c2d16'
         },
         {
           id: 'adelaide', key: '2', short: '阿德萊德', name: '阿德萊德 Adelaide',
-          x: 655, y: 498, baseSpeed: 545,
+          x: 645, y: 496, baseSpeed: 545,
           desc: '南澳葡萄園與紅土交界，節奏平穩適合練二段跳。',
           skyTop: '#312e81', skyBot: '#f59e0b', groundTop: '#9a3412', groundBot: '#431407', hill: '#3f3f46'
         },
         {
           id: 'brisbane', key: '3', short: '布里斯本', name: '布里斯本 Brisbane',
-          x: 874, y: 342, baseSpeed: 575,
+          x: 865, y: 346, baseSpeed: 575,
           desc: '陽光海岸微加速，尤加利葉與回力鏢出現更密集。',
           skyTop: '#0369a1', skyBot: '#bae6fd', groundTop: '#c25934', groundBot: '#5c230f', hill: '#166534'
         },
         {
           id: 'sydney', key: '4', short: '雪梨', name: '雪梨 Sydney',
-          x: 866, y: 465, baseSpeed: 605,
+          x: 856, y: 465, baseSpeed: 605,
           desc: '港灣高節奏跑酷，考驗蹲下閃避與衝刺時機。',
           skyTop: '#0f172a', skyBot: '#38bdf8', groundTop: '#9a3412', groundBot: '#292524', hill: '#1e3a8a'
         },
@@ -414,6 +408,20 @@
           skyTop: '#450a0a', skyBot: '#f97316', groundTop: '#b91c1c', groundBot: '#2b0909', hill: '#7c2d12'
         }
       ];
+
+      // 依序嘗試載入 repo 內的底圖檔名，找不到則保留向量備援
+      const mapCandidates = ['./IMG_9732.jpeg', './map.jpg'];
+      const mapImg = new Image();
+      let mapImgReady = false;
+      let mapCandidateIdx = 0;
+
+      function loadNextMapImage() {
+        if (mapCandidateIdx >= mapCandidates.length) return;
+        mapImg.src = mapCandidates[mapCandidateIdx++];
+      }
+      mapImg.onload = () => { mapImgReady = true; };
+      mapImg.onerror = loadNextMapImage;
+      loadNextMapImage();
 
       let viewScale = 1, viewOffsetX = 0, viewOffsetY = 0;
       function resizeCanvas() {
@@ -468,32 +476,17 @@
       }
 
       const appState = {
-        screen: 'map', // 'map' | 'stage'
+        screen: 'map',
         selectedCityIdx: 3,
-        phase: 'idle', // 'playing' | 'gameover'
+        phase: 'idle',
         bannerTimer: 0
       };
 
       const runner = {
-        score: 0,
-        dashEnergy: 0,
-        dashTimer: 0,
-        speed: 580,
-        scroll: 0,
-        spawnObsIn: 1.1,
-        spawnItemIn: 0.65,
-        x: 215,
-        y: GROUND_Y,
-        vy: 0,
-        grounded: true,
-        jumps: 0,
-        coyote: 0,
-        buffer: 0,
-        duck: false,
-        flip: 0,
-        obstacles: [],
-        items: [],
-        particles: []
+        score: 0, dashEnergy: 0, dashTimer: 0, speed: 580, scroll: 0,
+        spawnObsIn: 1.1, spawnItemIn: 0.65, x: 215, y: GROUND_Y, vy: 0,
+        grounded: true, jumps: 0, coyote: 0, buffer: 0, duck: false, flip: 0,
+        obstacles: [], items: [], particles: []
       };
 
       function showBanner(msg) {
@@ -560,25 +553,11 @@
         stageHud.style.display = 'flex';
         brandTitle.textContent = `🦘 ${c.name}`;
 
-        runner.score = 0;
-        runner.dashEnergy = 0;
-        runner.dashTimer = 0;
-        runner.speed = c.baseSpeed;
-        runner.scroll = 0;
-        runner.spawnObsIn = 1.05;
-        runner.spawnItemIn = 0.6;
-        runner.x = 215;
-        runner.y = GROUND_Y;
-        runner.vy = 0;
-        runner.grounded = true;
-        runner.jumps = 0;
-        runner.coyote = 0;
-        runner.buffer = 0;
-        runner.duck = false;
-        runner.flip = 0;
-        runner.obstacles = [];
-        runner.items = [];
-        runner.particles = [];
+        runner.score = 0; runner.dashEnergy = 0; runner.dashTimer = 0;
+        runner.speed = c.baseSpeed; runner.scroll = 0; runner.spawnObsIn = 1.05; runner.spawnItemIn = 0.6;
+        runner.x = 215; runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true;
+        runner.jumps = 0; runner.coyote = 0; runner.buffer = 0; runner.duck = false; runner.flip = 0;
+        runner.obstacles = []; runner.items = []; runner.particles = [];
 
         bestText.textContent = getCityBest(c.id);
         updateStageHud();
@@ -605,18 +584,10 @@
 
       function doJump() {
         if (runner.grounded || runner.coyote > 0) {
-          runner.vy = -820;
-          runner.grounded = false;
-          runner.coyote = 0;
-          runner.buffer = 0;
-          runner.jumps = 1;
-          runner.flip = 0;
+          runner.vy = -820; runner.grounded = false; runner.coyote = 0; runner.buffer = 0; runner.jumps = 1; runner.flip = 0;
           audio.jump();
         } else if (runner.jumps < 2) {
-          runner.vy = -740;
-          runner.buffer = 0;
-          runner.jumps = 2;
-          runner.flip = 0.01;
+          runner.vy = -740; runner.buffer = 0; runner.jumps = 2; runner.flip = 0.01;
           audio.doubleJump();
         }
       }
@@ -625,10 +596,7 @@
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
           const sp = 80 + Math.random() * 220;
-          runner.particles.push({
-            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
-            life: 0.35 + Math.random() * 0.3, color
-          });
+          runner.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, life: 0.35 + Math.random() * 0.3, color });
         }
       }
 
@@ -643,8 +611,7 @@
         appState.phase = 'gameover';
         const c = CITIES[appState.selectedCityIdx];
         const finalScore = Math.floor(runner.score);
-        const prevBest = getCityBest(c.id);
-        const bestVal = Math.max(prevBest, finalScore);
+        const bestVal = Math.max(getCityBest(c.id), finalScore);
         setCityBest(c.id, bestVal);
         spawnParticles(runner.x, runner.y - 45, '#ef4444', 18);
         audio.hit();
@@ -659,18 +626,13 @@
           appState.bannerTimer -= dt;
           if (appState.bannerTimer <= 0) bannerEl.classList.remove('show');
         }
-
         if (appState.screen !== 'stage') return;
 
         for (let i = runner.particles.length - 1; i >= 0; i--) {
           const p = runner.particles[i];
-          p.life -= dt;
-          p.vy += 680 * dt;
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
+          p.life -= dt; p.vy += 680 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
           if (p.life <= 0) runner.particles.splice(i, 1);
         }
-
         if (appState.phase !== 'playing') return;
 
         const c = CITIES[appState.selectedCityIdx];
@@ -682,46 +644,25 @@
         runner.scroll += runner.speed * dt;
         runner.score += runner.speed * dt * 0.055 * (dashing ? 1.5 : 1);
 
-        if (runner.grounded) runner.coyote = 0.09;
-        else runner.coyote = Math.max(0, runner.coyote - dt);
-
-        if (runner.buffer > 0) {
-          runner.buffer = Math.max(0, runner.buffer - dt);
-          doJump();
-        }
+        runner.coyote = runner.grounded ? 0.09 : Math.max(0, runner.coyote - dt);
+        if (runner.buffer > 0) { runner.buffer = Math.max(0, runner.buffer - dt); doJump(); }
 
         runner.vy += (runner.duck && !runner.grounded ? 3100 : 2250) * dt;
         runner.y += runner.vy * dt;
-        if (runner.y >= GROUND_Y) {
-          runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true; runner.jumps = 0; runner.flip = 0;
-        }
-        if (runner.flip > 0) {
-          runner.flip += dt * 13;
-          if (runner.flip >= Math.PI * 2) runner.flip = 0;
-        }
+        if (runner.y >= GROUND_Y) { runner.y = GROUND_Y; runner.vy = 0; runner.grounded = true; runner.jumps = 0; runner.flip = 0; }
+        if (runner.flip > 0) { runner.flip += dt * 13; if (runner.flip >= Math.PI * 2) runner.flip = 0; }
 
         runner.spawnObsIn -= dt;
         if (runner.spawnObsIn <= 0) {
           const r = Math.random();
           const type = r < 0.4 ? 'termite' : r < 0.75 ? 'shrub' : 'boomerang';
-          runner.obstacles.push({
-            type,
-            x: BASE_W + 60,
-            y: type === 'boomerang' ? GROUND_Y - 58 : GROUND_Y,
-            w: 60, h: type === 'boomerang' ? 30 : 72,
-            rot: 0
-          });
+          runner.obstacles.push({ type, x: BASE_W + 60, y: type === 'boomerang' ? GROUND_Y - 58 : GROUND_Y, w: 60, h: type === 'boomerang' ? 30 : 72, rot: 0 });
           runner.spawnObsIn = Math.max(0.72, 1.48 - (runner.speed - 500) * 0.0012) * (0.85 + Math.random() * 0.45);
         }
 
         runner.spawnItemIn -= dt;
         if (runner.spawnItemIn <= 0) {
-          runner.items.push({
-            isCoin: Math.random() < 0.45,
-            x: BASE_W + 40,
-            y: GROUND_Y - [48, 125, 200][Math.floor(Math.random() * 3)],
-            phase: Math.random() * 6
-          });
+          runner.items.push({ isCoin: Math.random() < 0.45, x: BASE_W + 40, y: GROUND_Y - [48, 125, 200][Math.floor(Math.random() * 3)], phase: Math.random() * 6 });
           runner.spawnItemIn = 0.55 + Math.random() * 0.7;
         }
 
@@ -732,181 +673,120 @@
           const ob = runner.obstacles[i];
           ob.x -= runner.speed * (ob.type === 'boomerang' ? 1.22 : 1) * dt;
           if (ob.type === 'boomerang') ob.rot += dt * 18;
-
           const oBox = { x: ob.x - ob.w * 0.36, y: ob.y - ob.h * 0.85, w: ob.w * 0.72, h: ob.h * 0.85 };
-          const hit = rBox.x < oBox.x + oBox.w && rBox.x + rBox.w > oBox.x && rBox.y < oBox.y + oBox.h && rBox.y + rBox.h > oBox.y;
-          if (hit) {
-            if (dashing) {
-              spawnParticles(ob.x, ob.y - 25, '#fbbf24', 12);
-              runner.score += 30;
-              runner.obstacles.splice(i, 1);
-              continue;
-            }
-            gameOver();
-            return;
+          if (rBox.x < oBox.x + oBox.w && rBox.x + rBox.w > oBox.x && rBox.y < oBox.y + oBox.h && rBox.y + rBox.h > oBox.y) {
+            if (dashing) { spawnParticles(ob.x, ob.y - 25, '#fbbf24', 12); runner.score += 30; runner.obstacles.splice(i, 1); continue; }
+            gameOver(); return;
           }
           if (ob.x < -120) runner.obstacles.splice(i, 1);
         }
 
         for (let i = runner.items.length - 1; i >= 0; i--) {
           const it = runner.items[i];
-          it.x -= runner.speed * dt;
-          it.phase += dt * 5;
+          it.x -= runner.speed * dt; it.phase += dt * 5;
           const iy = it.y + Math.sin(it.phase) * 8;
           if (Math.hypot(runner.x - it.x, (runner.y - 46) - iy) < 62) {
             runner.score += it.isCoin ? 50 : 25;
             if (!dashing) {
               runner.dashEnergy = Math.min(100, runner.dashEnergy + (it.isCoin ? 28 : 18));
-              if (runner.dashEnergy >= 100) {
-                runner.dashEnergy = 0;
-                runner.dashTimer = 4.0;
-                showBanner('澳幣衝刺發動！無敵狂飆！');
-              }
+              if (runner.dashEnergy >= 100) { runner.dashEnergy = 0; runner.dashTimer = 4.0; showBanner('澳幣衝刺發動！無敵狂飆！'); }
             }
             spawnParticles(it.x, iy, it.isCoin ? '#facc15' : '#34d399', 8);
-            audio.pickup();
-            runner.items.splice(i, 1);
-            continue;
+            audio.pickup(); runner.items.splice(i, 1); continue;
           }
           if (it.x < -100) runner.items.splice(i, 1);
         }
-
         updateStageHud();
       }
 
       function drawMapScreen() {
-        const sea = ctx.createLinearGradient(0, 0, 0, BASE_H);
-        sea.addColorStop(0, '#0f2942');
-        sea.addColorStop(1, '#08131f');
-        ctx.fillStyle = sea;
+        ctx.fillStyle = '#08131f';
         ctx.fillRect(0, 0, BASE_W, BASE_H);
 
-        ctx.fillStyle = '#9c5a34';
-        ctx.strokeStyle = '#e7b68a';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(280, 390); ctx.lineTo(310, 230); ctx.lineTo(430, 145);
-        ctx.lineTo(540, 165); ctx.lineTo(620, 118); ctx.lineTo(680, 185);
-        ctx.lineTo(790, 200); ctx.lineTo(895, 330); ctx.lineTo(920, 470);
-        ctx.lineTo(820, 560); ctx.lineTo(720, 525); ctx.lineTo(645, 550);
-        ctx.lineTo(530, 515); ctx.lineTo(340, 510);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        ctx.beginPath();
-        ctx.roundRect(775, 595, 68, 56, 12);
-        ctx.fill(); ctx.stroke();
+        if (mapImgReady) {
+          const scale = Math.max(BASE_W / mapImg.width, BASE_H / mapImg.height);
+          const dw = mapImg.width * scale;
+          const dh = mapImg.height * scale;
+          ctx.drawImage(mapImg, (BASE_W - dw) * 0.5, (BASE_H - dh) * 0.5, dw, dh);
+          ctx.fillStyle = 'rgba(8, 19, 31, 0.18)';
+          ctx.fillRect(0, 0, BASE_W, BASE_H);
+        } else {
+          ctx.fillStyle = '#9c5a34';
+          ctx.beginPath();
+          ctx.moveTo(280, 390); ctx.lineTo(310, 230); ctx.lineTo(430, 145); ctx.lineTo(540, 165);
+          ctx.lineTo(620, 118); ctx.lineTo(680, 185); ctx.lineTo(790, 200); ctx.lineTo(895, 330);
+          ctx.lineTo(920, 470); ctx.lineTo(820, 560); ctx.lineTo(720, 525); ctx.lineTo(645, 550);
+          ctx.lineTo(530, 515); ctx.lineTo(340, 510); ctx.closePath(); ctx.fill();
+        }
 
         CITIES.forEach((c, idx) => {
           const selected = idx === appState.selectedCityIdx && citySheet.classList.contains('open');
           if (selected) {
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
             ctx.beginPath();
-            ctx.arc(c.x, c.y, 40 + Math.sin(performance.now() * 0.008) * 5, 0, Math.PI * 2);
+            ctx.arc(c.x, c.y, 38 + Math.sin(performance.now() * 0.008) * 5, 0, Math.PI * 2);
             ctx.stroke();
           }
           ctx.fillStyle = selected ? '#facc15' : '#fffbeb';
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, 23, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(c.x, c.y, 21, 0, Math.PI * 2); ctx.fill();
 
-          ctx.fillStyle = '#1f2937';
-          ctx.font = '900 19px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#111827';
+          ctx.font = '900 18px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(c.key, c.x, c.y + 1);
-
-          ctx.fillStyle = '#fef3c7';
-          ctx.font = '700 18px "Noto Sans TC", sans-serif';
-          ctx.fillText(c.name, c.x, c.y + 44);
         });
       }
 
       function drawStageScreen() {
         const c = CITIES[appState.selectedCityIdx];
         const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        sky.addColorStop(0, c.skyTop);
-        sky.addColorStop(1, c.skyBot);
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, BASE_W, GROUND_Y);
+        sky.addColorStop(0, c.skyTop); sky.addColorStop(1, c.skyBot);
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, BASE_W, GROUND_Y);
 
-        // 遠山與剪影
         ctx.fillStyle = c.hill;
         const shift = (runner.scroll * 0.25) % 240;
         for (let x = -240; x <= BASE_W + 240; x += 240) {
-          ctx.beginPath();
-          ctx.arc(x - shift, GROUND_Y - 120, 42, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(x - shift, GROUND_Y - 120, 42, 0, Math.PI * 2); ctx.fill();
         }
 
         const ground = ctx.createLinearGradient(0, GROUND_Y, 0, BASE_H);
-        ground.addColorStop(0, c.groundTop);
-        ground.addColorStop(1, c.groundBot);
-        ctx.fillStyle = ground;
-        ctx.fillRect(0, GROUND_Y, BASE_W, BASE_H - GROUND_Y);
+        ground.addColorStop(0, c.groundTop); ground.addColorStop(1, c.groundBot);
+        ctx.fillStyle = ground; ctx.fillRect(0, GROUND_Y, BASE_W, BASE_H - GROUND_Y);
 
-        // 收集物
         for (const it of runner.items) {
           const iy = it.y + Math.sin(it.phase) * 8;
           ctx.fillStyle = it.isCoin ? '#facc15' : '#10b981';
-          ctx.beginPath();
-          ctx.arc(it.x, iy, 19, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(it.x, iy, 19, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 障礙物
         for (const ob of runner.obstacles) {
-          ctx.save();
-          ctx.translate(ob.x, ob.y);
+          ctx.save(); ctx.translate(ob.x, ob.y);
           if (ob.type === 'boomerang') {
-            ctx.rotate(ob.rot);
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 10;
-            ctx.beginPath();
-            ctx.moveTo(-24, -8); ctx.quadraticCurveTo(0, 14, 24, -8);
-            ctx.stroke();
+            ctx.rotate(ob.rot); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 10;
+            ctx.beginPath(); ctx.moveTo(-24, -8); ctx.quadraticCurveTo(0, 14, 24, -8); ctx.stroke();
           } else {
             ctx.fillStyle = ob.type === 'termite' ? '#7c2d12' : '#15803d';
-            ctx.beginPath();
-            ctx.moveTo(-30, 0); ctx.lineTo(0, -ob.h); ctx.lineTo(30, 0);
-            ctx.closePath();
-            ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(0, -ob.h); ctx.lineTo(30, 0); ctx.closePath(); ctx.fill();
           }
           ctx.restore();
         }
 
-        // 袋鼠
-        ctx.save();
-        ctx.translate(runner.x, runner.y);
+        ctx.save(); ctx.translate(runner.x, runner.y);
         if (runner.dashTimer > 0) {
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.ellipse(0, -45, 56, 46, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.ellipse(0, -45, 56, 46, 0, 0, Math.PI * 2); ctx.stroke();
         }
-        if (runner.flip > 0) {
-          ctx.translate(0, -46); ctx.rotate(runner.flip); ctx.translate(0, 46);
-        }
-        const duckScale = runner.duck && runner.grounded ? 0.6 : 1;
-        ctx.scale(1, duckScale);
-
+        if (runner.flip > 0) { ctx.translate(0, -46); ctx.rotate(runner.flip); ctx.translate(0, 46); }
+        ctx.scale(1, runner.duck && runner.grounded ? 0.6 : 1);
         ctx.fillStyle = '#b45d2d';
-        ctx.beginPath();
-        ctx.ellipse(0, -46, 28, 38, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(20, -82, 18, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, -46, 28, 38, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(20, -82, 18, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
         for (const p of runner.particles) {
           ctx.globalAlpha = Math.max(0, p.life / 0.65);
           ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = 1;
         }
       }
@@ -926,9 +806,7 @@
       let last = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        update(dt);
-        render();
+        last = now; update(dt); render();
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
@@ -937,13 +815,9 @@
         const rect = canvas.getBoundingClientRect();
         const bx = (e.clientX - rect.left - viewOffsetX) / viewScale;
         const by = (e.clientY - rect.top - viewOffsetY) / viewScale;
-
         if (appState.screen === 'map') {
           let bestIdx = -1, bestDist = 110;
-          CITIES.forEach((c, idx) => {
-            const d = Math.hypot(bx - c.x, by - c.y);
-            if (d < bestDist) { bestDist = d; bestIdx = idx; }
-          });
+          CITIES.forEach((c, idx) => { const d = Math.hypot(bx - c.x, by - c.y); if (d < bestDist) { bestDist = d; bestIdx = idx; } });
           if (bestIdx !== -1) selectCity(bestIdx);
         } else if (appState.phase === 'playing') {
           queueJump();
@@ -956,27 +830,20 @@
           if (idx !== -1) selectCity(idx);
           if (e.code === 'Enter' && citySheet.classList.contains('open')) enterSelectedCity();
         } else {
-          if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-            e.preventDefault(); if (!e.repeat) queueJump();
-          }
+          if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) queueJump(); }
           if (e.code === 'ArrowDown' || e.code === 'KeyS') runner.duck = true;
           if (e.code === 'KeyR') enterSelectedCity();
           if (e.code === 'Escape') backToMap();
         }
       });
-      window.addEventListener('keyup', (e) => {
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') runner.duck = false;
-      });
+      window.addEventListener('keyup', (e) => { if (e.code === 'ArrowDown' || e.code === 'KeyS') runner.duck = false; });
 
       closeSheetBtn.addEventListener('click', () => citySheet.classList.remove('open'));
       enterCityBtn.addEventListener('click', enterSelectedCity);
       backMapBtn.addEventListener('click', backToMap);
       overMapBtn.addEventListener('click', backToMap);
       retryBtn.addEventListener('click', enterSelectedCity);
-      muteBtn.addEventListener('click', () => {
-        const m = audio.toggle();
-        muteBtn.textContent = m ? '🔇 靜音' : '🔊 音效';
-      });
+      muteBtn.addEventListener('click', () => { const m = audio.toggle(); muteBtn.textContent = m ? '🔇 靜音' : '🔊 音效'; });
 
       buildControls();
       showBanner('點地圖上的城市圓點，再按「進入城市」');
